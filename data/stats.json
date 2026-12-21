@@ -1,0 +1,27 @@
+{
+ "generated": "2026-10-23T17:20:29Z",
+ "data_changed_at": "2026-10-23T17:20:29Z",
+ "licence": "CC BY 4.0",
+ "source": "https://righttowalk.life",
+ "citation": "Crashfree India, Right to Walk: Gurugram footpath record, righttowalk.life",
+ "method": "footpath-check-v1.3",
+ "field_guide": "https://righttowalk.life/dataset.html",
+ "checked_at": "2026-12-19T23:58:06Z",
+ "stats": {
+  "submitted": 5,
+  "published": 0,
+  "pending": 5,
+  "people": 0,
+  "gate_tested": 0,
+  "gate_pass": 0,
+  "spot_tested": 0,
+  "spot_blocked": 0,
+  "with_footpath": 0,
+  "full": 0,
+  "verified": 0,
+  "first": null,
+  "last": null
+ },
+ "by_sector": [],
+ "by_owner": []
+}
