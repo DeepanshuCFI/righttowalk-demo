@@ -196,6 +196,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .score .n{font-family:var(--head);font-weight:700;font-size:clamp(72px,18vw,120px);line-height:.85;font-variant-numeric:tabular-nums;color:var(--ink)}
 .score .n.g{color:var(--green)} .score .n.a{color:var(--amber)} .score .n.r{color:var(--red)}
 .score .band{font-family:var(--head);font-weight:700;font-size:clamp(22px,5vw,30px);text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
+.score .band{background:none;box-shadow:none;clip-path:none;padding:0;display:block} /* the full-width .band section below must not touch the score label */
 .score .band.g{color:var(--green)} .score .band.a{color:var(--amber)} .score .band.r{color:var(--red)}
 .score .of{font-size:14px;color:var(--ink-2)}
 .gatechip{display:inline-flex;align-items:center;gap:6px;font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:6px;border:2px solid currentColor}
@@ -548,6 +549,139 @@ dialog.sheet[open]{animation:sheetup .18s ease-out}
 /* demo builds only (RTW_DEMO=1 python3 build.py) */
 .demobar{background:var(--ink);color:var(--bg);font-size:13.5px;line-height:1.35;padding:6px 16px;text-align:center}
 
+/* ---------- One Tap (v1.5): the full check, one question per screen. Kerb-and-chalk, Krishna's drawings, equal-weight answers ---------- */
+body.tapping{padding-bottom:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.tapping header.top,body.tapping footer,body.tapping #steps,body.tapping .savedlink{display:none}
+body.tapping main,body.tapping #v-check,body.tapping #v-check>.wrap{flex:1 1 auto;display:flex;flex-direction:column;width:100%;min-height:0}
+body.tapping #v-check>.wrap{max-width:560px;padding-block:0;gap:0}
+.taps{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;padding-block:8px calc(10px + env(safe-area-inset-bottom,0px));min-width:0}
+.taps[hidden]{display:none!important}
+.tapbar{display:flex;align-items:center;gap:6px}
+.tib{flex:none;width:44px;height:44px;display:inline-grid;place-items:center;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--head);font-weight:600;font-size:18px;line-height:1;padding:0;cursor:pointer}
+.tib svg,.showme svg,.tapundo svg,.tapcam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.taps .btn svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tib[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tib:focus-visible,.tc:focus-visible,.wt:focus-visible,.rv:focus-visible,.rr:focus-visible,.showme:focus-visible,.tapundo:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.tapprog{flex:1 1 auto;min-width:0;display:grid;gap:5px;padding-inline:4px}
+.tapprog span{font-family:var(--head);font-weight:600;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tapprog i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.tapprog b{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(135deg,var(--yellow) 0 8px,var(--stripe) 8px 16px);transition:width .25s ease-out}
+.taphead{display:grid;gap:4px}
+.tapq{font-size:clamp(25px,7.2vw,32px);line-height:1.04;font-weight:700;text-transform:none;letter-spacing:0;text-wrap:balance}
+.tapq:focus{outline:none}
+.nb{white-space:nowrap}
+.taptip{font-size:16px;line-height:1.35;color:var(--ink-2)}
+.showme{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin:0;padding:2px 10px 2px 8px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font-family:var(--head);font-weight:600;font-size:15px;line-height:1;cursor:pointer;vertical-align:middle;position:relative;white-space:nowrap}
+.showme::after{content:"";position:absolute;inset:-8px -4px}
+.showme svg{width:18px;height:18px}
+.tapbody{display:grid;gap:10px;min-width:0}
+.tapbody.pad{gap:16px;align-content:start}
+.tapbody.slide{animation:tapin .22s cubic-bezier(.22,.8,.36,1)}
+@keyframes tapin{from{transform:translateX(var(--dx,14px));opacity:.2}to{transform:none;opacity:1}}
+/* answers: one card design for every answer, so no answer looks better than another */
+.taps{--vh:100vh}
+@supports (height:100dvh){.taps{--vh:100dvh}}
+.n2{--rh:clamp(124px,calc((var(--vh) - 332px)/2),232px)}
+.n3{--rh:clamp(94px,calc((var(--vh) - 345px)/3),168px)}
+.n5{--rh:clamp(56px,calc((var(--vh) - 300px)/5),92px)}
+.tc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;width:100%;min-height:var(--rh,60px);padding:0;border:2px solid var(--ink);border-radius:16px;background:var(--paper);color:var(--ink);text-align:left;overflow:hidden;cursor:pointer;font-family:var(--body);transition:background-color .12s,opacity .18s,box-shadow .12s}
+.tc .pic,.tc .roadart{height:100%;min-height:var(--rh);width:calc(var(--rh)*1.12);display:block;border-right:2px solid var(--ink)}
+.n3 .tc .pic,.n3 .tc .roadart{width:calc(var(--rh)*1.22)}
+.n5 .tc .roadart{width:calc(var(--rh)*1.15);background:var(--s-paver);padding:4px}
+.pic{position:relative;overflow:hidden;background:var(--s-paver)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.pic.split{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--ink)} /* some of both: half of each picture */
+.pic.split img{position:static;min-width:0;min-height:0}
+.tcw{display:grid;gap:3px;padding:10px 12px;min-width:0}
+.tcw b{font-family:var(--head);font-weight:700;font-size:28px;line-height:1}
+.n5 .tcw b,.five .tcw b{font-size:20px;line-height:1.08}
+.tcw span{font-size:15.5px;line-height:1.28;color:var(--ink-2);overflow-wrap:break-word}
+.tc.on{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 0 0 3px var(--ink)}
+.tc.on .tcw span{color:var(--yellow-ink)}
+.tc.dim{opacity:.45}
+.tc:active{transform:scale(.99)}
+.lr{grid-template-columns:1fr 1fr}
+.tc.half{grid-template-columns:1fr;grid-template-rows:auto auto}
+.tc.half .roadart{width:100%;height:clamp(250px,47vh,430px);border-right:0;border-bottom:2px solid var(--ink)}
+.tc.half .tcw{justify-items:center;text-align:center;padding-block:14px}
+.five{gap:8px}
+.five .tc{min-height:clamp(46px,7vh,58px);justify-items:center;grid-template-columns:1fr}
+.scene .pic{width:100%;aspect-ratio:1/1;max-height:46vh;border:2px solid var(--ink);border-radius:18px;justify-self:center}
+.scene.small .pic{aspect-ratio:16/8;max-height:24vh}
+.scene.small .pic img{object-position:50% 12%}
+.tapfact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:16px;font-weight:500;padding:8px 12px;border-left:6px solid var(--ink);background:var(--plot);border-radius:0 10px 10px 0}
+.tapfact.flat{border:0;background:none;padding:0}
+.fc{display:inline-flex;align-items:center;gap:4px;font-family:var(--head);font-size:17px}
+.fc .tart,.fc .obicon{width:32px;height:32px;border-radius:8px;object-fit:cover}
+.tart{display:block;object-fit:cover}
+.tapcta{margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding-block:8px 2px;display:grid;gap:4px;justify-items:center;z-index:5}
+.btn.big{width:100%;min-height:58px;font-size:22px}
+.tapfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.tapundo{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:0;padding:4px 14px;border:0;border-radius:999px;background:var(--plot);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.15;text-align:left;cursor:pointer}
+.tapundo b{display:inline-flex;align-items:center;gap:4px;font-family:var(--head);font-weight:600;font-size:17px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.tapundo svg{width:18px;height:18px}
+.tfr{display:inline-flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.tapcam{position:relative;width:48px;height:48px;display:inline-grid;place-items:center;border:2px dashed var(--ink-2);border-radius:14px;color:var(--ink);cursor:pointer}
+.tapcam input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.tapcam:focus-within{outline:3px solid var(--yellow);outline-offset:2px}
+.tapphoto{display:inline-flex;align-items:center;gap:4px}
+.tapphoto img{width:48px;height:48px;object-fit:cover;border-radius:10px;border:2px solid var(--ink)}
+/* the walk: all sixteen things on one screen */
+.tiles16{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-content:start}
+.wt{position:relative;display:grid;grid-template-rows:auto 1fr;gap:3px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;min-width:0;text-align:center;align-content:start}
+.wt .tart,.wt .obicon{width:100%;height:clamp(44px,calc((var(--vh) - 478px)/4),96px);border:2px solid var(--ink);border-radius:12px;background:var(--s-paver)}
+.wt .tart{object-fit:cover}
+.wt.other .obicon{border-style:dashed}
+.wt span{font-family:var(--head);font-weight:600;font-size:13.5px;line-height:1.05;overflow-wrap:anywhere}
+.wt.has .tart,.wt.has .obicon{box-shadow:0 0 0 3px var(--yellow)}
+.wt .badge{position:absolute;top:-5px;right:-4px;min-width:27px;height:27px;padding:0 6px;font-size:17px}
+.wt:active .tart,.wt:active .obicon{transform:scale(.95)}
+.walkline{display:flex;align-items:center;gap:10px;height:42px;border-bottom:7px solid;border-image:repeating-linear-gradient(90deg,var(--yellow) 0 14px,var(--stripe) 14px 28px) 7;font-size:15px;color:var(--ink-2)}
+.walkline .linkbtn{flex:none;min-height:32px}
+.wlo{flex:1 1 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.wlo::-webkit-scrollbar{display:none}
+.wlo span{flex:none}
+.wlo .tart,.wlo .obicon{width:28px;height:28px;border-radius:7px;object-fit:cover}
+.walkcta .btnrow{width:100%;flex-wrap:nowrap}
+.walkcta .btn{flex:1 1 auto;padding:0 14px;min-height:54px}
+.walkcta .btn.yellow{flex:3 1 auto}
+.walkcta .linkbtn{min-height:34px}
+/* review */
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rv{display:grid;grid-template-rows:auto 1fr auto;gap:3px;padding:0 0 8px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);overflow:hidden;cursor:pointer;text-align:center;min-width:0}
+.rv .pic{width:100%;aspect-ratio:1/.74}
+.rv span:not(.pic){font-family:var(--body);font-size:13px;line-height:1.15;color:var(--ink-2);padding:4px 5px 0;overflow-wrap:anywhere}
+.rv b{font-family:var(--head);font-weight:700;font-size:20px;line-height:1}
+.rrs{display:grid;gap:0;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper)}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:50px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.25;text-align:left;cursor:pointer}
+.rr:first-child{border-top:0}
+.rr b{font-family:var(--head);font-weight:700;font-size:18px;line-height:1.05;text-align:right;flex:0 1 auto}
+.rr.obsr{border:2px solid var(--ink);border-radius:14px}
+.rr.obsr>b{text-decoration:underline;text-underline-offset:3px;flex:none}
+.review h3{margin-bottom:-8px}
+/* sheets */
+.showlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.showlist figure{margin:0;display:grid;gap:5px}
+.showlist .pic{width:100%;aspect-ratio:1/1;border:2px solid var(--ink);border-radius:12px}
+.showlist figcaption{font-size:15px;line-height:1.3}
+.sheetbody h4{margin:14px 0 4px}
+.edl{display:grid;gap:8px}
+.edr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 28px auto;align-items:center;gap:10px}
+.edr .tart,.edr .obicon{width:44px;height:44px;border-radius:9px}
+.edr b{text-align:center;font-family:var(--head);font-size:22px}
+.edr .tib{font-size:24px}
+/* the quick check shares the tile drawings */
+.pal .tart{width:100%;aspect-ratio:1/.88;border-radius:8px}
+:lang(hi) .tapq{line-height:1.18}
+:lang(hi) .tcw b{font-size:25px;line-height:1.12}
+:lang(hi) .n5 .tcw b,:lang(hi) .five .tcw b{font-size:18px}
+:lang(hi) .wt span{font-size:12.5px;line-height:1.18}
+@media (max-height:620px){.taps{gap:8px}.taptip{font-size:15px}.tapq{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.tapbody.slide{animation:none}.tapprog b,.tc{transition:none}}
+/* the demo build's banner stays visible during the check, in one slim line, and the screens leave room for it */
+body.tapping .demobar{font-size:12.5px;line-height:1.2;padding:4px 10px;min-height:0;text-align:center}
+@supports selector(:has(*)){body:has(.demobar) .taps{--vh:calc(100dvh - 26px)}}
+
 
 </style>
 </head>
@@ -645,15 +779,7 @@ dialog.sheet[open]{animation:sheetup .18s ease-out}
       <div class="btnrow"><button class="btn" id="back-spot" type="button" data-s="back" hidden></button><button class="btn yellow" id="to-audit" type="button" data-s="next"></button></div>
     </div>
 
-    <div id="s-audit" class="block" style="gap:14px" hidden>
-      <div class="livebar"><div class="meta"><span data-s="aud_live"></span><span id="aud-count"></span></div><div class="street" id="live-street"></div></div>
-      <h2 class="vh" data-s="aud_h"></h2>
-      <p class="note" data-s="safe_note">Stop in a safe place to answer or take photos. Never step into traffic to finish a check. If the route is blocked, record the blockage and stop.</p>
-      <div id="items" class="block" style="gap:12px"></div>
-      <p class="small" data-s="photo_note">Photos are optional. Review each image before submitting. A check saved in this browser does not save its photos.</p>
-      <p class="err" id="aud-err" role="alert" hidden></p>
-      <div class="bottombar"><button class="btn" id="back-locate" type="button" data-s="back"></button><span id="endwrap"></span><button class="btn yellow" id="to-card" type="button" data-s="see"></button></div>
-    </div>
+    <div id="s-tap" class="taps" hidden></div>
 
     <div id="s-quick" class="block" style="gap:14px" hidden>
       <p class="note" data-s="safe_note">Stop in a safe place to answer or take photos. Never step into traffic to finish a check. If the route is blocked, record the blockage and stop.</p>
@@ -729,7 +855,7 @@ const S = {
     gate_lbl:"Right to Walk's 100 m check",item_lbl:'Item',weight:'weight',anchor_lbl:'Your call',
     moot:'Fails automatically: there is no footpath on this side.',
     err_loc:'Fill in the road, the stretch, the side, and the four road questions.',err_aud:'Answer every item (lighting may be "Can\'t tell").',
-    card_h:'Your observation',card_ask:'Changes to ask for',card_photos:'Photos',card_note:'Project method v1.4. Yes earns the full weight, no earns none; "partly" earns half where offered. The score is scaled over items you could judge. A no on our 100 m continuity question puts this result in the red band. This score is a citizen observation, not a legal compliance finding.',
+    card_h:'Your observation',card_ask:'Changes to ask for',card_photos:'Photos',card_note:'Project method v1.5. Yes earns the full weight, no earns none; "partly" earns half where offered. The score is scaled over items you could judge. A no on our 100 m continuity question puts this result in the red band. This score is a citizen observation, not a legal compliance finding.',
     gate_pass:'100 m continuity reported',gate_fail:'100 m obstruction reported',band_g:'Walkable, keep it',band_a:'Walkable with repairs',band_r:'Not walkable',of:'out of 100',checked:'items checked',
     cls:{arterial:'Arterial road',subarterial:'Sub-arterial road',collector:'Collector road',local:'Local street'},
     clsx:{arterial:'IRC:86 expects a raised footpath on both sides, a segregated cycle track, and refuge islands at crossings.',subarterial:'It must have a raised footpath on both sides and refuges where the carriageway is wide.',collector:'IRC:86 says collectors "shall be designed with dedicated footpaths".',local:'It may be a shared space only if traffic is calmed below 20 km/h; otherwise it needs a footpath too.'},
@@ -776,34 +902,6 @@ const ITEMS=[
  {id:'i10',q_en:'Is there something between you and the traffic, and shade or a seat?',q_hi:'क्या आपके और ट्रैफ़िक के बीच कुछ है, और छाया या बैठने की जगह है?',w:4,nf:true,en:'Is there something between you and traffic (a raised edge, a green strip, trees, a railing with gaps), and shade or a place to sit?',hi:'क्या आपके और ट्रैफ़िक के बीच कुछ है (कर्ब, घास की पट्टी, पेड़, ऐसी रेलिंग जिससे निकला जा सके), और छाया या बैठने की जगह है?',help_en:'A raised edge, a grass strip or trees between you and traffic. A railing should not trap a walker on the roadside.',help_hi:'आपके और ट्रैफ़िक के बीच कर्ब, घास की पट्टी या पेड़। रेलिंग से पैदल चलने वाला सड़क के किनारे फँसना नहीं चाहिए।',opts:['yes','partly','no'],partly:true,part_en:'Partly: something between you and traffic but no shade or seat, or shade or a seat but nothing between you and traffic.',part_hi:'कुछ हद तक: आपके और ट्रैफ़िक के बीच कुछ है पर छाया या बैठने की जगह नहीं, या छाया या बैठने की जगह है पर बीच में कुछ नहीं।',lbl_en:'Buffer, shade, seating',lbl_hi:'बफ़र, छाया, बैठने की जगह',heading:'"Safeguard footpaths" (Maniyar, para 20(b))',std:"A safe walking zone should be separated from traffic where appropriate, with comfort features planned around a clear route.",ask:"Provide safe separation from traffic, shade and seating without blocking the clear route."},
  {id:'anchor',anchor:true,en:'Would you let a 10-year-old or your grandmother walk this stretch alone?',hi:'क्या आप 10 साल के बच्चे या अपनी दादी को इस हिस्से पर अकेले चलने देंगे?',help_en:'Reported with the result, never scored.',help_hi:'नतीजे के साथ दर्ज, स्कोर में नहीं।',lbl_en:'Would you let a child or a grandparent walk here alone',lbl_hi:'क्या बच्चे या बुज़ुर्ग को अकेले चलने देंगे'}
 ];
-// ---------- photo examples (v1.4) ----------
-// One pair per question: a photo that counts as yes and one that counts as no. `src` is a file under eg/ (WebP, about 640 px wide,
-// faces and number plates blurred, taken in Gurugram, with the photographer's consent). An empty src shows nothing on the live site;
-// the demo build (RTW.demo) shows a "photo needed" slot instead, so the text below doubles as the shot list.
-const EG={
- gate:{yes:{src:'',en:'A footpath you can follow for 100 m with nothing in the way.',hi:'ऐसा फुटपाथ जिस पर 100 मीटर तक बिना रुकावट चला जा सके।'},
-       no:{src:'',en:'A footpath blocked by parked cars, with people walking on the road.',hi:'खड़ी गाड़ियों से बंद फुटपाथ, लोग सड़क पर चल रहे हैं।'}},
- i1:{yes:{src:'',en:'A raised footpath with a kerb, separate from the road.',hi:'किनारे वाला ऊँचा फुटपाथ, सड़क से अलग।'},
-     no:{src:'',en:'A road edge with only a painted line or a dirt shoulder.',hi:'सड़क का किनारा जहाँ सिर्फ़ पेंट की लाइन या कच्ची पटरी है।'}},
- i2:{yes:{src:'',en:'A clear footpath with nothing standing in the walking space.',hi:'साफ़ फुटपाथ, चलने की जगह में कुछ नहीं।'},
-     no:{src:'',en:'A transformer, parked scooters or a stall taking the whole width.',hi:'ट्रांसफ़ॉर्मर, खड़े स्कूटर या ठेला जिसने पूरी चौड़ाई घेर ली है।'}},
- i3:{yes:{src:'',en:'A raised crossing, a signal with a walk light, or an island to wait on.',hi:'ऊँची क्रॉसिंग, पैदल सिग्नल, या बीच में रुकने की जगह।'},
-     no:{src:'',en:'Faded zebra stripes on a wide road with nothing to slow traffic.',hi:'चौड़ी सड़क पर फीकी ज़ेबरा धारियाँ, गाड़ियाँ धीमी करने को कुछ नहीं।'}},
- i4:{yes:{src:'',en:'A speed breaker or raised crossing just before the place people cross.',hi:'जहाँ लोग पार करते हैं उससे ठीक पहले ब्रेकर या ऊँची क्रॉसिंग।'},
-     no:{src:'',en:'A wide, straight road where vehicles pass fast and people wait to run across.',hi:'चौड़ी सीधी सड़क जहाँ गाड़ियाँ तेज़ निकलती हैं और लोग दौड़कर पार करते हैं।'}},
- i5:{yes:{src:'',en:'Two people walking side by side with room to spare.',hi:'दो लोग आराम से साथ-साथ चलते हुए।'},
-     no:{src:'',en:'A footpath so narrow, or so squeezed by a pole, that one person has to turn sideways.',hi:'इतना संकरा फुटपाथ, या खंभे से इतना तंग, कि एक व्यक्ति को तिरछा होकर निकलना पड़े।'}},
- i6:{yes:{src:'',en:'A gentle slope down to the road at a gate, with a strip of ribbed yellow tiles.',hi:'गेट पर सड़क तक हल्का ढलान, उभरी पीली टाइलों की पट्टी के साथ।'},
-     no:{src:'',en:'A sharp step down at a side road, with no slope and no tiles.',hi:'गली पर सीधी सीढ़ी जैसा उतार, न ढलान, न टाइलें।'}},
- i7:{yes:{src:'',en:'Even paving with no gaps.',hi:'समतल फ़र्श, कोई गैप नहीं।'},
-     no:{src:'',en:'Broken or missing slabs, or an open drain in the path.',hi:'टूटी या गायब स्लैब, या रास्ते में खुली नाली।'}},
- i8:{yes:{src:'',en:'A footpath lit by working streetlights after dark.',hi:'अँधेरे के बाद जलती स्ट्रीटलाइटों से रोशन फुटपाथ।'},
-     no:{src:'',en:'The same kind of stretch at night with the lights off.',hi:'वैसा ही हिस्सा रात में, लाइटें बंद।'}},
- i9:{yes:{src:'',en:'A kerb lower than a phone held upright, and a footpath that stays level across a gate.',hi:'सीधे खड़े फ़ोन से नीचा किनारा, और गेट पर भी एक ही स्तर पर चलता फुटपाथ।'},
-     no:{src:'',en:'A knee-high kerb, or a footpath that drops to road level at every gate.',hi:'घुटने जितना ऊँचा किनारा, या हर गेट पर सड़क के स्तर तक उतरता फुटपाथ।'}},
- i10:{yes:{src:'',en:'Trees or a green strip between the footpath and traffic, with shade or a bench.',hi:'फुटपाथ और ट्रैफ़िक के बीच पेड़ या हरी पट्टी, साथ में छाया या बेंच।'},
-      no:{src:'',en:'A bare footpath right beside fast traffic, with no shade and nowhere to sit.',hi:'तेज़ ट्रैफ़िक से सटा खाली फुटपाथ, न छाया, न बैठने की जगह।'}}
-};
 const OWNERS=[
  {id:'gmda',name:'Gurugram Metropolitan Development Authority (GMDA)',hint:'Master sector-dividing roads and their service roads.',addr:'The Chief Executive Officer, Gurugram Metropolitan Development Authority, Sector 44, Gurugram',ch:[['GMDA Grievance Redressal Portal','https://services.gmda.gov.in/'],['Toll-free 1800-180-1817 (GMDA, MCG and Manesar complaints)'],['myGurugram app']]},
  {id:'mcg',name:'Municipal Corporation of Gurugram (MCG)',hint:'Internal roads in HSVP sectors transferred in 2017 and the nine private colonies taken over in May 2022.',addr:'The Commissioner, Municipal Corporation of Gurugram',ch:[['GMDA Grievance Redressal Portal (takes MCG complaints)','https://services.gmda.gov.in/'],['Toll-free 1800-180-1817'],['Haryana CM Window','https://cmharyanacell.nic.in/cm_window_index']]},
@@ -1322,6 +1420,192 @@ async function cardShare(id){const file=cardFile(id);if(!file)return;const text=
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Right to Walk',text});return}catch(e){if(e&&e.name==='AbortError')return}}cardDownload(id)}
 function cardDownload(id){const got=cardCache[lang][id];if(!got)return;const a=document.createElement('a');a.href=got.url;a.download=`right-to-walk-${cardsL()[id].file}.png`;document.body.appendChild(a);a.click();a.remove()}
 
+// ---------- One Tap: the full check, one question per screen ----------
+// From Krishna's Figma "Way 1, One Tap" (Dec 2026). Walk first and count, then answer. Rules this file keeps:
+// every answer has the same weight and colour, nothing is chosen for the walker, nothing times out, no login.
+Object.assign(S.en,{
+ tg_start:'Start',tg_walk:'The walk',tg_path:'The footpath',tg_road:'The road',tg_cross:'Crossing',tg_comf:'Comfort',tg_check:'Check',
+ tap_of:(a,b)=>`${a} of ${b}`,tap_show:'Show me',tap_listen:'Read this aloud',tap_hush:'Stop reading',tap_novoice:'This phone has no Hindi voice installed.',tap_exit:'Leave the check',tap_kept:'Your answers are kept in this browser',tap_undo:'Undo',tap_said:a=>`You said ${a}`,
+ tw_h:'Where are you?',tw_p:'Your location puts this check on the map. No login needed.',tw_need:'Take your location, or type the road name.',tw_opt:'Optional if you took your location',
+ ts_h:'Which side are you on?',ts_p:'Face the way you will walk. Tap the footpath you are standing on.',ts_left:'Left side',ts_right:'Right side',
+ tr_h:'Stop on the footpath first. Then tap.',tr_p:'You will walk 100 m. That is about 130 steps. Look up while you walk, not at the phone.',tr_b:'Start the walk',
+ tk_h:'See one? Stop. Tap it.',tk_p:'Same thing again? Tap it again. Count a stall only if it leaves no way past.',tk_none:'Nothing counted yet',tk_n:n=>`${n} counted`,tk_line:'In the order you met them',tk_list:'Change',tk_done:'I reached 100 m',tk_clear:'100 m done, nothing in the way',tk_block:'Path blocked? Stop here',
+ tk_edit:'What you counted',tk_more:'one more',tk_less:'one less',
+ to_h:'What was it?',to_ok:'Add it',to_no:'Cancel',
+ tp_h:'Have you stopped somewhere safe?',tp1:'Stand on the footpath, away from the traffic. The next questions are about the path you walked.',tp2:'Stay on the footpath and look at the road. Watch the traffic for one minute, then answer.',tp_b:'Yes, I have stopped',
+ tf_n:'You counted',tf_0:'You counted nothing on the walk.',tf_block:'You stopped because the path was blocked.',tf_done:'You walked the full 100 m.',
+ th_div:'A raised strip or barrier down the middle.',th_lanes:'Count the cars that fit side by side, going one way.',th_thr:'Buses, trucks and people driving far across the city.',th_gates:'Homes and shops that open straight onto the road.',th_land:'Pick the one that fits most of the 100 m.',
+ thr_yes:'Buses, trucks, long trips',thr_no:'Mostly people who live or work here',gt_yes:'Gates on the road, cars parked both sides',gt_no:'Walls, fences or a green strip',dv_yes:'Something solid in the middle',dv_no:'Only paint, or nothing',ln_1:'One car',ln_2:'Two cars side by side',ln_3:'Three or more',
+ tv_h:'Check your answers',tv_p:'Tap anything to change it.',tv_nofp:'There is no footpath on this side, so these count as No:',tv_road:'The road',tv_seen:'On the way',tv_class:'Our estimate of the road type',tv_side:'Side',tv_place:'Place',
+ tl_how:'How to check',tl_part:'What counts as Partly',tl_court:'What the Court asks for'
+});
+Object.assign(S.hi,{
+ tg_start:'शुरुआत',tg_walk:'पैदल चलें',tg_path:'फुटपाथ',tg_road:'सड़क',tg_cross:'पार करना',tg_comf:'आराम',tg_check:'जाँच लें',
+ tap_of:(a,b)=>`${a}/${b}`,tap_show:'दिखाएँ',tap_listen:'पढ़कर सुनाएँ',tap_hush:'पढ़ना बंद करें',tap_novoice:'इस फ़ोन में हिंदी आवाज़ नहीं है।',tap_exit:'जाँच से बाहर जाएँ',tap_kept:'आपके जवाब इस ब्राउज़र में रखे हैं',tap_undo:'वापस लें',tap_said:a=>`आपने कहा: ${a}`,
+ tw_h:'आप कहाँ हैं?',tw_p:'लोकेशन से यह जाँच नक़्शे पर आती है। लॉगिन की ज़रूरत नहीं।',tw_need:'लोकेशन लें, या सड़क का नाम लिखें।',tw_opt:'लोकेशन ली हो तो ज़रूरी नहीं',
+ ts_h:'आप किस तरफ़ हैं?',ts_p:'जिधर चलना है उधर मुँह करें। जिस फुटपाथ पर खड़े हैं उसे दबाएँ।',ts_left:'बाईं तरफ़',ts_right:'दाईं तरफ़',
+ tr_h:'पहले फुटपाथ पर रुकें। फिर दबाएँ।',tr_p:'आपको 100 मीटर चलना है, यानी लगभग 130 क़दम। चलते समय सामने देखें, फ़ोन में नहीं।',tr_b:'चलना शुरू करें',
+ tk_h:'कुछ दिखा? रुकें। दबाएँ।',tk_p:'वही चीज़ फिर मिली? फिर दबाएँ। ठेला तभी गिनें जब निकलने की जगह न बचे।',tk_none:'अभी कुछ नहीं गिना',tk_n:n=>`${n} गिने`,tk_line:'जिस क्रम में मिले',tk_list:'बदलें',tk_done:'100 मीटर पूरे हुए',tk_clear:'100 मीटर पूरे, रास्ते में कुछ नहीं',tk_block:'रास्ता बंद है? यहीं रुकें',
+ tk_edit:'आपने क्या गिना',tk_more:'एक और',tk_less:'एक कम',
+ to_h:'वह क्या था?',to_ok:'जोड़ें',to_no:'रहने दें',
+ tp_h:'क्या आप सुरक्षित जगह रुक गए हैं?',tp1:'फुटपाथ पर, ट्रैफ़िक से दूर खड़े हों। अगले सवाल उस रास्ते के बारे में हैं जिस पर आप चले।',tp2:'फुटपाथ पर ही रहें और सड़क को देखें। एक मिनट ट्रैफ़िक देखें, फिर जवाब दें।',tp_b:'हाँ, रुक गए',
+ tf_n:'आपने गिना',tf_0:'चलते समय आपने कुछ नहीं गिना।',tf_block:'रास्ता बंद होने से आप रुक गए थे।',tf_done:'आप पूरे 100 मीटर चले।',
+ th_div:'सड़क के बीच में ऊँची पट्टी या बैरियर।',th_lanes:'एक दिशा में साथ-साथ कितनी कारें आ सकती हैं, गिनें।',th_thr:'बसें, ट्रक और शहर में दूर जाने वाली गाड़ियाँ।',th_gates:'घर और दुकानें जो सीधे सड़क पर खुलती हैं।',th_land:'जो 100 मीटर के ज़्यादातर हिस्से पर सही बैठे, वह चुनें।',
+ thr_yes:'बसें, ट्रक, लंबी दूरी',thr_no:'ज़्यादातर यहीं के लोग',gt_yes:'गेट सड़क पर, दोनों तरफ़ खड़ी गाड़ियाँ',gt_no:'दीवार, बाड़ या हरी पट्टी',dv_yes:'बीच में कुछ ठोस है',dv_no:'सिर्फ़ पेंट, या कुछ नहीं',ln_1:'एक कार',ln_2:'दो कारें साथ-साथ',ln_3:'तीन या ज़्यादा',
+ tv_h:'अपने जवाब देख लें',tv_p:'बदलने के लिए किसी को भी दबाएँ।',tv_nofp:'इस तरफ़ फुटपाथ नहीं है, इसलिए ये "नहीं" माने जाएँगे:',tv_road:'सड़क',tv_seen:'रास्ते में',tv_class:'सड़क के प्रकार का हमारा अनुमान',tv_side:'तरफ़',tv_place:'जगह',
+ tl_how:'कैसे जाँचें',tl_part:'"कुछ हद तक" कब चुनें',tl_court:'अदालत क्या कहती है'
+});
+
+// Picture and caption for each answer. `pic` is a file in img/a; two names mean "some of both", drawn as one split picture
+// (no drawing exists yet for Partly on i3, i6, i9 and i10). Captions follow the scoring rules in ITEMS, not the other way round.
+const TAP={
+ gate:{tip:{en:'Blocked before 100 m? Choose No. Never step into traffic to finish.',hi:'100 मीटर से पहले रास्ता बंद? "नहीं" चुनें। जाँच पूरी करने के लिए ट्रैफ़िक में न उतरें।'},
+  yes:{pic:['gate-yes'],en:'I stayed on the footpath',hi:'पूरे रास्ते फुटपाथ पर'},no:{pic:['gate-no'],en:'I had to step onto the road',hi:'सड़क पर उतरना पड़ा'}},
+ i1:{tip:{en:'Raised means you step up onto it. A painted line is not a footpath.',hi:'ऊँचा यानी जिस पर चढ़ना पड़े। पेंट की लाइन फुटपाथ नहीं है।'},
+  yes:{pic:['i1-yes'],en:'You step up onto it',hi:'इस पर चढ़ना पड़ता है'},no:{pic:['i1-no'],en:'Only a line, mud or the road edge',hi:'सिर्फ़ लाइन, मिट्टी या सड़क का किनारा'}},
+ i2:{yes:{pic:['i2-yes'],en:'Nothing in the way',hi:'रास्ते में कुछ नहीं'},partly:{pic:['i2-partly'],en:'Something is there, but I can pass',hi:'कुछ है, पर निकला जा सकता है'},no:{pic:['i2-no'],en:'I must go onto the road',hi:'सड़क पर उतरना पड़ता है'}},
+ i3:{tip:{en:'Look for a hump, an island to wait on, or a walk signal.',hi:'ब्रेकर, बीच में रुकने की जगह, या पैदल सिग्नल देखें।'},
+  yes:{pic:['i3-yes'],en:'A hump, an island or a walk signal',hi:'ब्रेकर, रुकने की जगह या पैदल सिग्नल'},partly:{pic:['i3-yes','i3-no'],en:'Some help, but not enough',hi:'कुछ मदद है, पर काफ़ी नहीं'},no:{pic:['i3-partly'],en:'Only paint, or nothing at all',hi:'सिर्फ़ पेंट, या कुछ भी नहीं'}},
+ i4:{tip:{en:'Think of a child or an older person crossing here.',hi:'सोचें कि यहाँ कोई बच्चा या बुज़ुर्ग पार कर रहा है।'},
+  yes:{pic:['i4-yes'],en:'Traffic is slow enough',hi:'गाड़ियाँ काफ़ी धीमी हैं'},no:{pic:['i4-no'],en:'You would have to run',hi:'दौड़ना पड़ेगा'}},
+ i5:{tip:{en:'Check at the narrowest point.',hi:'सबसे संकरी जगह पर देखें।'},
+  yes:{pic:['i5-yes'],en:'Two fit, even at the narrowest',hi:'सबसे संकरी जगह पर भी दो लोग'},no:{pic:['i5-no'],en:'One behind the other',hi:'एक के पीछे एक'}},
+ i6:{tip:{en:'Look where the footpath meets a side road or a gate.',hi:'जहाँ फुटपाथ गली या गेट से मिलता है, वहाँ देखें।'},
+  yes:{pic:['i6-yes'],en:'A slope and bumpy tiles',hi:'ढलान और उभरी टाइलें'},partly:{pic:['i6-yes','i6-no'],en:'A slope at some gates, or no bumpy tiles',hi:'कुछ गेटों पर ढलान, या उभरी टाइलें नहीं'},no:{pic:['i6-no'],en:'A step, no slope',hi:'सीढ़ी है, ढलान नहीं'}},
+ i7:{tip:{en:'Coin test: if a one-rupee coin can fall into a gap, it is broken.',hi:'सिक्का जाँच: एक रुपये का सिक्का दरार में गिर जाए तो सतह टूटी है।'},
+  yes:{pic:['i7-yes'],en:'Flat, no gaps',hi:'समतल, कोई दरार नहीं'},partly:{pic:['i7-partly'],en:'One or two loose tiles',hi:'एक-दो ढीली टाइलें'},no:{pic:['i7-no'],en:'Holes or missing slabs',hi:'गड्ढे या गायब स्लैब'}},
+ i8:{tip:{en:'Daytime? Choose "Can\'t tell". It will not lower the score.',hi:'दिन है? "पता नहीं" चुनें। इससे स्कोर कम नहीं होगा।'},
+  yes:{pic:['i8-yes'],en:'Lit all along',hi:'पूरे रास्ते रोशनी'},no:{pic:['i8-no'],en:'Dark patches',hi:'कहीं-कहीं अँधेरा'},cant:{pic:['i8-cant'],en:'It is daytime now',hi:'अभी दिन है'}},
+ i9:{tip:{en:'Stand your phone against the edge of the footpath, then look at the gates.',hi:'फ़ोन को फुटपाथ के किनारे से सटाकर खड़ा करें, फिर गेटों को देखें।'},
+  yes:{pic:['i9-yes'],en:'Lower than the phone, and level at gates',hi:'फ़ोन से नीचा, और गेटों पर एक स्तर'},partly:{pic:['i9-yes','i9-no'],en:'Only one of the two',hi:'दोनों में से सिर्फ़ एक'},no:{pic:['i9-no'],en:'Too high, and it drops at gates',hi:'बहुत ऊँचा, और गेटों पर नीचे उतरता है'}},
+ i10:{tip:{en:'Trees, a green strip or a railing count as something between.',hi:'पेड़, हरी पट्टी या रेलिंग को बीच की चीज़ मानें।'},
+  yes:{pic:['i10-yes'],en:'Something between, and shade or a seat',hi:'बीच में कुछ है, और छाया या बैठने की जगह'},partly:{pic:['i10-yes','i10-no'],en:'Only one of the two',hi:'दोनों में से सिर्फ़ एक'},no:{pic:['i10-no'],en:'Neither',hi:'दोनों में से कुछ नहीं'}}
+};
+const TAP_ROAD=['divider','lanes','through','gates','land'];
+const TAP_ROADQ={divider:{q:'loc_div',tip:'th_div',opts:['yes','no'],cap:{yes:'dv_yes',no:'dv_no'}},lanes:{q:'loc_lanes',tip:'th_lanes',opts:['1','2','3'],cap:{1:'ln_1',2:'ln_2',3:'ln_3'}},through:{q:'loc_through',tip:'th_thr',opts:['yes','no'],cap:{yes:'thr_yes',no:'thr_no'}},gates:{q:'loc_gates',tip:'th_gates',opts:['yes','no'],cap:{yes:'gt_yes',no:'gt_no'}},land:{q:'loc_land',tip:'th_land',opts:['homes','shops','city','sensitive','other']}};
+const TAP_GROUPS=[['tg_start',['where','side','ready']],['tg_walk',['walk']],['tg_path',['stop1','gate','i1','i2']],['tg_road',['stop2',...TAP_ROAD]],['tg_cross',['i3','i4']],['tg_comf',['i5','i6','i7','i8','i9','i10','anchor']],['tg_check',['review']]];
+const TAP_NOTART=['shrine','other']; // shrine keeps our plain icon: the drawing shows a deity, and this tile means "in the way"
+let tapLock=false,tapLast=null,tapHeard=false,tapDir=1,tapErr=false;
+
+// ---------- which screens, in what order ----------
+function tapItem(id){return ITEMS.find(x=>x.id===id)}
+function tapMoot(id){const it=tapItem(id);return !!(it&&it.nf&&st.answers.i1==='no')}
+function tapList(){const skipRoad=st.meta.carry&&TAP_ROAD.every(tapHas);return TAP_GROUPS.flatMap(g=>g[1]).filter(id=>!tapMoot(id)&&!(skipRoad&&TAP_ROAD.includes(id)))}
+function tapHas(id){if(id==='where')return !!(st.loc.start||(st.locate.road||'').trim());if(id==='side')return !!st.locate.side;if(id==='anchor')return true;if(TAP_ROAD.includes(id))return st.locate[id]!=null;if(tapItem(id))return tapMoot(id)||st.answers[id]!=null;return true}
+function tapMissing(){return ['where','side','gate','i1','i2',...TAP_ROAD,'i3','i4','i5','i6','i7','i8','i9','i10'].find(id=>!tapHas(id))||null}
+function tapGet(id){return TAP_ROAD.includes(id)||id==='side'?st.locate[id]:st.answers[id]}
+function tapSet(id,v){const box=TAP_ROAD.includes(id)||id==='side'?st.locate:st.answers;if(v==null){if(box===st.locate)box[id]=id==='side'?'':null;else delete box[id]}else box[id]=v}
+
+// ---------- moving between screens; the phone's own Back button steps back one screen ----------
+function tapPush(id,replace){const d=((history.state&&history.state.d)||0)+(replace?0:1);try{history[replace?'replaceState':'pushState']({tap:id,d},'',location.pathname+location.search+'#check')}catch(e){}}
+function tapGo(id){tapLock=false;tapHush();tapErr=false;tapDir=1;st.tap=id;saveDraft();tapPush(id);renderTap(true)}
+function tapNext(){if(st.meta.fix){const m=tapMissing();if(!m)delete st.meta.fix;tapGo(m||'review');return}
+ const l=tapList(),i=l.indexOf(st.tap);let id=l[i+1]||'review';if(id==='review'){const m=tapMissing();if(m)id=m}tapGo(id)}
+function tapPrev(){tapHush();if(history.state&&history.state.tap&&history.state.d>0){history.back();return}
+ const l=tapList(),i=l.indexOf(st.tap);if(i<=0){st.mode=null;saveDraft();showStep(0);return}tapDir=-1;st.tap=l[i-1];saveDraft();tapPush(st.tap,true);renderTap(true)}
+window.addEventListener('popstate',()=>{if(st.mode!=='full'||$('v-check').hidden||location.hash!=='#check'||(st.meta&&st.meta.sub))return;const s=history.state;
+ if(s&&s.tap==='result'){if(!tapMissing())showStep(2);return}
+ tapHush();tapLock=false;tapDir=-1;const id=s&&s.tap;st.tap=id&&(tapList().includes(id)||TAP_ROAD.includes(id))?id:'where';saveDraft();if(step<2&&!$('s-tap').hidden)renderTap(true);else showStep(0)});
+function tapEnter(i){if('speechSynthesis' in window)speechSynthesis.getVoices();for(const k of Object.keys(st.auto||{}))delete st.answers[k];st.auto={}; // answers an older draft filled in by itself are asked again
+ if(i===1&&!tapMissing())st.tap='review';if(!st.tap||!(tapList().includes(st.tap)||TAP_ROAD.includes(st.tap)))st.tap='where';tapLast=null;tapLock=false;if(!(history.state&&history.state.tap===st.tap))tapPush(st.tap,!(history.state&&history.state.tap));renderTap()}
+
+// ---------- pictures ----------
+const tl=o=>lang==='hi'?o.hi:o.en;
+function tapPic(p,alt){const im=n=>`<img src="img/a/${n}.webp" alt="" width="460" height="460" decoding="async">`;return `<span class="pic${p.length>1?' split':''}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true"'}>${p.map(im).join('')}</span>`}
+function tileArt(id,cls){return TAP_NOTART.includes(id)?obsIcon(id,'obicon '+(cls||'')):`<img class="tart ${cls||''}" src="img/t/${id}.webp" alt="" width="256" height="256" decoding="async">`}
+function roadArt(f,v){const ink='var(--s-ink)',car=(x,y,c,flip,w=34,h=16)=>`<g transform="translate(${x} ${y})${flip?' rotate(180)':''}"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" style="fill:${c};stroke:${ink};stroke-width:2"/><rect x="${w/2-13}" y="${-h/2+3}" width="6" height="${h-6}" rx="1.5" style="fill:#D7E6EE"/></g>`;
+ const wrap=h=>`<svg class="roadart" viewBox="0 0 200 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(200 0) scale(-1 1)">${h}</g></svg>`; // mirrored so traffic keeps left, as in India
+ const kerb=y=>`<rect x="0" y="${y}" width="200" height="5" style="fill:var(--s-yellow)"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*26}" y="${y}" width="13" height="5" style="fill:${ink}"/>`).join('')}`;
+ const base=(t,b)=>`<rect width="200" height="170" style="fill:var(--s-paver)"/>${kerb(t-5)}<rect y="${t}" width="200" height="${b-t}" style="fill:var(--s-asphalt)"/>${kerb(b)}`;
+ const dash=(y,c)=>`<path d="M0 ${y}H200" style="stroke:${c||'var(--s-chalk)'};stroke-width:3;stroke-dasharray:16 12;fill:none"/>`;
+ const R='#C8553D',B='#4F7CAC',W='#F1EEE6',G='#7C8F5B';
+ if(f==='side'){const L=v==='left';return `<svg class="roadart" viewBox="0 0 120 190" preserveAspectRatio="${L?'xMin':'xMax'}YMid slice" aria-hidden="true"><g${L?'':' transform="translate(120 0) scale(-1 1)"'}><rect width="120" height="190" style="fill:var(--s-asphalt)"/><rect width="68" height="190" style="fill:var(--s-paver)"/><path d="M0 38H68M0 76H68M0 114H68M0 152H68M34 0V38M34 76V114M34 152V190" style="stroke:var(--s-line);stroke-width:2;fill:none"/>${[0,1,2,3,4].map(i=>`<rect x="68" y="${i*40}" width="7" height="20" style="fill:${ink}"/><rect x="68" y="${i*40+20}" width="7" height="20" style="fill:var(--s-yellow)"/>`).join('')}<path d="M118 0V190" style="stroke:var(--s-chalk);stroke-width:5;stroke-dasharray:22 16"/><path d="M36 84V34M22 48L36 32L50 48" style="stroke:${ink};stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none"/><ellipse cx="36" cy="124" rx="23" ry="12" style="fill:#1F5FD0;stroke:${ink};stroke-width:3"/><rect x="25" y="127" width="22" height="17" rx="6" style="fill:var(--s-yellow);stroke:${ink};stroke-width:3"/><circle cx="36" cy="120" r="10" style="fill:#2A2320"/></g></svg>`}
+ if(f==='divider')return wrap(base(26,144)+(v==='yes'?`<rect y="78" width="200" height="14" style="fill:var(--s-yellow)"/>${[0,1,2,3,4].map(i=>`<rect x="${i*44}" y="78" width="22" height="14" style="fill:${ink}"/>`).join('')}`:dash(85))+car(56,54,B,1)+car(146,54,W,1)+car(40,116,R)+car(120,116,G));
+ if(f==='lanes'){const n=+v,lh=[0,34,28,21][n],h=lh*n,t=85-h,b=85+h;let s=base(t,b)+`<path d="M0 83.5H200M0 87.5H200" style="stroke:var(--s-yellow);stroke-width:2"/>`;const ch=Math.min(17,lh-7),cw=ch*2.1,cols=[R,G,B];for(let i=1;i<n;i++)s+=dash(85+i*lh)+dash(85-i*lh);for(let i=0;i<n;i++)s+=car(128-i*8,85+lh*(i+.5),cols[i],0,cw,ch);s+=car(58,85-lh*.5,W,1,cw,ch);return wrap(s)}
+ if(f==='through'){const bus=(x,y,c,fl)=>`<g transform="translate(${x} ${y})${fl?' rotate(180)':''}"><rect x="-42" y="-13" width="84" height="26" rx="4" style="fill:${c};stroke:${ink};stroke-width:2.5"/>${[-32,-16,0,16].map(k=>`<rect x="${k}" y="-8" width="11" height="16" rx="2" style="fill:#D7E6EE"/>`).join('')}<rect x="34" y="-9" width="5" height="18" style="fill:#D7E6EE"/></g>`;
+  return wrap(base(26,144)+dash(85)+(v==='yes'?bus(70,54,R,1)+car(158,54,W,1)+bus(62,114,B)+`<g transform="translate(150 114)"><rect x="-34" y="-12" width="44" height="24" style="fill:#9A8B6F;stroke:${ink};stroke-width:2.5"/><rect x="12" y="-10" width="18" height="20" rx="3" style="fill:${G};stroke:${ink};stroke-width:2.5"/></g>`:car(140,116,W)+`<g transform="translate(62 54)"><path d="M-14 0H14" style="stroke:${ink};stroke-width:4"/><circle cx="-14" cy="0" r="4" style="fill:${ink}"/><circle cx="14" cy="0" r="4" style="fill:${ink}"/><ellipse rx="6" ry="10" style="fill:#1F5FD0;stroke:${ink};stroke-width:2"/><circle r="5" style="fill:#2A2320"/></g>`))}
+ if(f==='gates'){const house=(x,y,c)=>`<rect x="${x}" y="${y}" width="50" height="34" style="fill:${c};stroke:${ink};stroke-width:2.5"/><path d="M${x} ${y+17}H${x+50}M${x+25} ${y}V${y+34}" style="stroke:${ink};stroke-width:1.5;opacity:.5"/>`;const gate=(x,y)=>`<rect x="${x}" y="${y}" width="20" height="6" style="fill:#7A4B2A;stroke:${ink};stroke-width:1.5"/>`;
+  return wrap(v==='yes'?`<rect width="200" height="170" style="fill:var(--s-plot2)"/><rect y="44" width="200" height="82" style="fill:var(--s-asphalt)"/>${[8,75,142].map((x,i)=>house(x,4,['#E7C9A0','#D9B7A4','#CFC7B8'][i])+gate(x+15,39)+house(x,132,['#CFC7B8','#E7C9A0','#D9B7A4'][i])+gate(x+15,125)).join('')}${dash(85)}${car(60,57,W)}${car(128,57,R)}${car(36,113,B)}${car(104,113,G)}${car(168,113,W)}`:`<rect width="200" height="170" style="fill:var(--s-paver)"/><rect width="200" height="22" style="fill:#A9BF7C"/>${[14,50,86,122,158,194].map(x=>`<circle cx="${x}" cy="10" r="13" style="fill:${G};stroke:${ink};stroke-width:2"/>`).join('')}<rect y="148" width="200" height="12" style="fill:#D9C3A0;stroke:${ink};stroke-width:2.5"/>${kerb(35)}<rect y="40" width="200" height="90" style="fill:var(--s-asphalt)"/>${kerb(130)}${dash(85)}${car(62,62,B,1)}${car(136,108,R)}`)}
+ const lp={homes:`<path d="M16 46L40 24L64 46V74H16z" style="fill:#E7C9A0"/><rect x="33" y="54" width="14" height="20" style="fill:#7A4B2A"/>`,shops:`<rect x="14" y="36" width="52" height="38" style="fill:#F1EEE6"/><path d="M10 24H70L66 38H14z" style="fill:${R}"/><rect x="20" y="46" width="18" height="16" style="fill:#D7E6EE"/><rect x="46" y="46" width="12" height="28" style="fill:#7A4B2A"/>`,city:`<rect x="8" y="16" width="22" height="58" style="fill:#CFC7B8"/><rect x="32" y="28" width="20" height="46" style="fill:#E7C9A0"/><rect x="54" y="10" width="20" height="64" style="fill:#B9C7D2"/><path d="M13 26h4M21 26h4M13 38h4M21 38h4M37 38h4M44 38h4M59 22h4M66 22h4M59 34h4M66 34h4M59 46h4M66 46h4" style="stroke-width:4"/>`,sensitive:`<rect x="12" y="28" width="56" height="46" style="fill:#F1EEE6"/><path d="M40 34V54M30 44H50" style="stroke:#1F5FD0;stroke-width:8"/><path d="M40 28V8M40 9H58V19H40" style="fill:var(--s-yellow)"/><rect x="34" y="60" width="12" height="14" style="fill:#7A4B2A"/>`,other:`<circle cx="20" cy="46" r="6"/><circle cx="40" cy="46" r="6"/><circle cx="60" cy="46" r="6"/>`};
+ return `<svg class="roadart ico" viewBox="0 0 80 84" aria-hidden="true"><g style="stroke:${ink};stroke-width:2.5;stroke-linejoin:round;fill:${v==='other'?ink:'none'}">${lp[v]}</g></svg>`}
+
+// ---------- drawing one screen ----------
+const TICO={back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',ear:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>',eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>',undo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4.5 12H14a5 5 0 0 1 0 10h-2"/></svg>'};
+function tapBar(){const gi=TAP_GROUPS.findIndex(g=>g[1].includes(st.tap)),l=tapList(),g=TAP_GROUPS[gi],inG=g[1].filter(id=>l.includes(id)||id===st.tap),qs=inG.filter(id=>!['stop1','stop2','ready'].includes(id));const at=qs.indexOf(st.tap);const pct=Math.round(100*Math.max(0,l.indexOf(st.tap))/(l.length-1));
+ return `<div class="tapbar"><button type="button" class="tib" data-tap="back" aria-label="${esc(T('back'))}">${TICO.back}</button><div class="tapprog"><span>${esc(T(g[0]))}${at>=0&&qs.length>1?` · ${esc(T('tap_of')(at+1,qs.length))}`:''}</span><i role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(T(g[0]))}"><b style="width:${pct}%"></b></i></div>${'speechSynthesis' in window?`<button type="button" class="tib" data-tap="listen" aria-pressed="false" aria-label="${esc(T('tap_listen'))}">${TICO.ear}</button>`:''}<button type="button" class="tib word" data-tap="lang" aria-label="${lang==='en'?'हिंदी में बदलें':'Switch to English'}">${lang==='en'?'हिं':'EN'}</button><button type="button" class="tib" data-tap="exit" aria-label="${esc(T('tap_exit'))}">${TICO.x}</button></div>`}
+function tapHead(q,tip,more){return `<div class="taphead"><h2 class="tapq" tabindex="-1">${esc(q).replace('10-year-old','<span class="nb">10-year-old</span>')}</h2>${tip||more?`<p class="taptip">${esc(tip||'')}${more?` <button type="button" class="showme" data-tap="show">${TICO.eye}${esc(T('tap_show'))}</button>`:''}</p>`:''}</div>`}
+function tapCard(id,o,label,cap,art,on,cls){return `<button type="button" class="tc ${cls||''}${on?' on':''}" data-pick="${id}" data-v="${o}" aria-pressed="${on}">${art}<span class="tcw"><b>${esc(label)}</b>${cap?`<span>${esc(cap)}</span>`:''}</span></button>`}
+function tapFoot(id){const it=tapItem(id),done=!it?.anchor&&tapGet(id)!=null&&tapGet(id)!=='';const last=tapLast&&tapLast.id!==id?`<button type="button" class="tapundo" data-tap="undo"><span>${esc(T('tap_said')(tapLast.label))}</span><b>${TICO.undo}${esc(T('tap_undo'))}</b></button>`:'<span></span>';
+ const ph=it&&!it.anchor?(photos[id]?`<span class="tapphoto"><img src="${photos[id].url}" alt="${esc(T('photo_preview'))}"><button type="button" class="tib" data-photo-remove="${id}" aria-label="${esc(T('photo_remove'))}">${TICO.x}</button></span>`:`<label class="tapcam"><input type="file" accept="image/*" capture="environment" data-ph="${id}" aria-label="${esc(T('photo'))}">${TICO.cam}</label>`):'';
+ return `<div class="tapfoot">${last}<span class="tfr">${ph}${done?`<button type="button" class="btn small" data-tap="next">${esc(T('next'))}</button>`:''}</span></div>`}
+function tapFacts(id){const c=obsCounts(st.obs),chips=ids=>ids.map(k=>`<span class="fc">${tileArt(k)}<b>×${c[k]}</b><span class="vh">${esc(nms(OBS_BY[k]))}</span></span>`).join('');
+ if(id==='gate'&&st.meta.walk)return `<p class="tapfact">${esc(T(st.meta.walk==='blocked'?'tf_block':'tf_done'))}</p>`;
+ if(id==='i2'){const k=Object.keys(c);return k.length?`<p class="tapfact"><span>${esc(T('tf_n'))}</span>${chips(k)}</p>`:`<p class="tapfact">${esc(T('tf_0'))}</p>`}
+ if(id==='i7'){const k=Object.keys(c).filter(x=>SURFACE_OBS.includes(x));return k.length?`<p class="tapfact"><span>${esc(T('tf_n'))}</span>${chips(k)}</p>`:''}return ''}
+function tapWord(id){const v=tapGet(id);if(v==null||v==='')return '';if(id==='side')return T(v==='left'?'ts_left':'ts_right');if(id==='lanes')return segLabel('lanes',v);if(id==='land')return S[lang].land[v];if(id==='anchor')return S[lang].anchors[v];return T(v)}
+function tapScreen(id){const l=st.locate;
+ if(id==='where')return tapHead(T('tw_h'),T('tw_p'))+`<div class="tapbody pad">${st.meta.carry?`<p class="note">${esc(T('next_note'))}</p>`:''}<div class="locbox">${st.loc.start?fixCard(st.loc.start,T('loc_ok'))+`<div class="btnrow"><button type="button" class="btn small" id="loc-get">${esc(T('loc_retake'))}</button></div>`:`<button type="button" class="btn yellow big" id="loc-get" ${locBusy?'disabled':''}>${ICON.pin}${esc(locBusy?T('loc_wait'):(locFail?T('loc_retake'):T('loc_btn')))}</button>`}${locFail?`<p class="small err">${esc(T('loc_fail'))}</p><label class="f"><span>${esc(T('loc_coords'))}</span><div class="coordrow"><input type="text" id="f-coords" inputmode="decimal" placeholder="28.4502, 77.0962"><button type="button" class="btn small" id="loc-use">${esc(T('loc_use'))}</button></div></label><p class="err" id="coord-err" hidden></p>`:''}</div><label class="f"><span>${esc(T('loc_name'))}</span><span class="h">${esc(T('tw_opt'))}</span><input type="text" id="f-road" value="${esc(l.road)}" placeholder="Golf Course Road, Genpact chowk"></label>${tapErr?`<p class="err" role="alert">${esc(T('tw_need'))}</p>`:''}</div><div class="tapcta"><button type="button" class="btn yellow big" data-tap="where-ok">${esc(T('next'))}</button></div>`;
+ if(id==='side')return tapHead(T('ts_h'),T('ts_p'))+`<div class="tapbody lr">${['left','right'].map(o=>tapCard('side',o,T('ts_'+o),'',roadArt('side',o),l.side===o,'half')).join('')}</div>`+tapFoot(id);
+ if(id==='ready')return `<div class="tapbody scene">${tapPic(['safe'])}</div>`+tapHead(T('tr_h'),T('tr_p'))+`<div class="tapcta"><button type="button" class="btn yellow big" data-tap="next">${esc(T('tr_b'))}</button></div>`;
+ if(id==='stop1'||id==='stop2')return `<div class="tapbody scene">${tapPic(['safe'])}</div>`+tapHead(T('tp_h'),T(id==='stop1'?'tp1':'tp2'))+`<div class="tapcta">${id==='stop1'&&st.loc.start?`<span class="endw">${st.loc.end?`<span class="endchip">${ICON.pin}${esc(T('end_done'))}${stretchLen()?` · ${stretchLen()} m`:''}</span>`:`<button type="button" class="linkbtn" id="end-here" ${locBusy?'disabled':''}>${esc(locBusy?T('loc_wait'):T('end_btn'))}</button>`}</span>`:''}<button type="button" class="btn yellow big" data-tap="next">${esc(T('tp_b'))}</button></div>`;
+ if(id==='walk')return tapHead(T('tk_h'),T('tk_p'))+`<div class="walkline" id="walkline"></div><div class="tapbody tiles16">${OBS.map(o=>`<button type="button" class="wt${o.other?' other':''}" data-wt="${o.id}">${tileArt(o.id)}<span>${esc(nms(o))}</span></button>`).join('')}</div><div class="tapcta walkcta" id="walkcta"></div>`;
+ if(TAP_ROADQ[id]){const r=TAP_ROADQ[id];return tapHead(T(r.q),T(r.tip))+`<div class="tapbody n${r.opts.length}">${r.opts.map(o=>tapCard(id,o,id==='land'?S[lang].land[o]:segLabel(id,o),r.cap?T(r.cap[o]):'',roadArt(id,o),l[id]===o,id==='land'?'row':'')).join('')}</div>`+tapFoot(id)}
+ if(id==='review')return tapReview();
+ const it=tapItem(id);
+ if(it.anchor)return `<div class="tapbody scene small">${tapPic(['anchor'])}</div>`+tapHead(tl(it),tl({en:it.help_en,hi:it.help_hi}))+`<div class="tapbody five">${S[lang].anchors.map((o,i)=>`<button type="button" class="tc row${st.answers.anchor===i?' on':''}" data-pick="anchor" data-v="${i}" aria-pressed="${st.answers.anchor===i}"><span class="tcw"><b>${esc(o)}</b></span></button>`).join('')}</div>`+tapFoot(id);
+ const m=TAP[id];return tapHead(tl({en:it.q_en,hi:it.q_hi}),m.tip?tl(m.tip):'',true)+tapFacts(id)+`<div class="tapbody n${it.opts.length}">${it.opts.map(o=>tapCard(id,o,T(o),tl(m[o]),tapPic(m[o].pic),st.answers[id]===o)).join('')}</div>`+tapFoot(id)}
+function tapReview(){const c=obsCounts(st.obs),keys=Object.keys(c),moot=ITEMS.filter(it=>tapMoot(it.id)),cls=roadClass(st.locate);
+ const one=it=>`<button type="button" class="rv" data-fix="${it.id}">${it.anchor?tapPic(['anchor']):tapPic(TAP[it.id][st.answers[it.id]]?.pic||[])}<span>${esc(tl({en:it.lbl_en,hi:it.lbl_hi}))}</span><b>${esc(tapWord(it.id)||'–')}</b></button>`;
+ const row=(id,k,v)=>`<button type="button" class="rr" data-fix="${id}"><span>${esc(k)}</span><b>${esc(v||'–')}</b></button>`;
+ return tapHead(T('tv_h'),T('tv_p'))+`<div class="tapbody pad review"><div class="rgrid">${ITEMS.filter(it=>!it.anchor&&!tapMoot(it.id)).map(one).join('')}${one(tapItem('anchor'))}</div>${moot.length?`<p class="small">${esc(T('tv_nofp'))} ${moot.map(it=>esc(tl({en:it.lbl_en,hi:it.lbl_hi}))).join(', ')}.</p>`:''}
+ <h3>${esc(T('tv_seen'))}</h3><button type="button" class="rr obsr" data-fix="walk"><span class="tapfact flat">${keys.length?keys.map(k=>`<span class="fc">${tileArt(k)}<b>×${c[k]}</b><span class="vh">${esc(nms(OBS_BY[k]))}</span></span>`).join(''):esc(T('tk_none'))}</span><b>${esc(T('tk_list'))}</b></button>
+ <h3>${esc(T('tv_road'))}</h3><div class="rrs">${row('where',T('tv_place'),placeText())}${row('side',T('tv_side'),tapWord('side'))}${TAP_ROAD.map(id=>row(id,T(TAP_ROADQ[id].q),tapWord(id))).join('')}</div>${cls?`<p class="small"><b>${esc(T('tv_class'))}: ${esc(S[lang].cls[cls])}.</b> ${esc(S[lang].clsx[cls])} ${esc(S[lang].tier[st.locate.land]||'')} ${esc(T('cls_note'))}</p>`:''}
+ <label class="f"><span>${esc(T('loc_count'))}</span><span class="h">${esc(T('loc_count_h'))}</span><input type="number" id="f-count" min="0" inputmode="numeric" value="${esc(st.locate.count)}"></label></div><div class="tapcta"><button type="button" class="btn yellow big" data-tap="result">${esc(T('see'))}</button></div>`}
+function renderTap(move){const box=$('s-tap');if(!box)return;box.dataset.screen=st.tap;box.innerHTML=tapBar()+tapScreen(st.tap);if(st.tap==='walk')renderWalk();
+ if(move){if(!reduced){box.style.setProperty('--dx',tapDir>0?'14px':'-14px');box.querySelectorAll('.tapbody').forEach(b=>b.classList.add('slide'))}window.scrollTo({top:0});const h=box.querySelector('.tapq');if(h)h.focus({preventScroll:true})}
+ const l=tapList(),n=l[l.indexOf(st.tap)+1];if(st.tap==='ready')OBS.forEach(o=>{if(!TAP_NOTART.includes(o.id))new Image().src=`img/t/${o.id}.webp`});if(TAP[n])tapItem(n).opts.forEach(o=>TAP[n][o].pic.forEach(p=>{new Image().src=`img/a/${p}.webp`}))}
+function renderWalk(last){const list=st.obs||[],c=obsCounts(list),n=list.length;document.querySelectorAll('[data-wt]').forEach(b=>{const k=b.dataset.wt,v=c[k]||0;let bd=b.querySelector('.badge');b.classList.toggle('has',v>0);b.setAttribute('aria-label',nm(OBS_BY[k])+(v?`, ${T('tk_n')(v)}`:''));if(v){if(!bd){bd=document.createElement('b');bd.className='badge';b.appendChild(bd)}bd.textContent=v;if(k===last&&!reduced){bd.classList.remove('pop');void bd.offsetWidth;bd.classList.add('pop')}}else if(bd)bd.remove()});
+ $('walkline').innerHTML=n?`<div class="wlo" role="img" aria-label="${esc(T('tk_line'))}">${list.map(k=>`<span>${tileArt(k)}</span>`).join('')}</div><button type="button" class="linkbtn" data-tap="edit">${esc(T('tk_n')(n))} · ${esc(T('tk_list'))}</button>`:`<span>${esc(T('tk_none'))}</span>`;const o=$('walkline').querySelector('.wlo');if(o)o.scrollLeft=o.scrollWidth;
+ $('walkcta').innerHTML=`<div class="btnrow">${n?`<button type="button" class="btn" data-tap="unwalk">${TICO.undo}${esc(T('tap_undo'))}</button>`:''}<button type="button" class="btn yellow" data-tap="reached">${esc(T(n?'tk_done':'tk_clear'))}</button></div><button type="button" class="linkbtn" data-tap="blocked">${esc(T('tk_block'))}</button>`}
+
+// ---------- taps ----------
+function tapPick(b){if(tapLock)return;const id=b.dataset.pick,v=id==='anchor'?+b.dataset.v:b.dataset.v,prev=tapGet(id);tapLock=true;tapSet(id,v);saveDraft();buzz();
+ b.parentElement.querySelectorAll('.tc').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('dim',x!==b);x.setAttribute('aria-pressed',String(x===b))});tapLast={id,prev:prev===''?null:prev,label:tapWord(id)};
+ const at=st.tap;setTimeout(()=>{if(st.tap!==at||st.mode!=='full'||$('s-tap').hidden){tapLock=false;return}tapNext()},reduced?250:480)}
+function tapOther(){openSheet(T('to_h'),`<label class="f"><span>${esc(T('other_lbl'))}</span><input type="text" id="f-obsnote" maxlength="80" autocomplete="off" value="${esc(st.obsNote||'')}" placeholder="${esc(T('other_ph'))}"><span class="h">${esc(T('other_h'))}</span></label><p class="err" id="obsnote-err" role="alert" hidden></p><div class="btnrow"><button type="button" class="btn yellow" data-tap="other-ok">${esc(T('to_ok'))}</button><button type="button" class="btn" id="sheet-close">${esc(T('to_no'))}</button></div>`);$('f-obsnote').focus()}
+function tapEditHTML(){const c=obsCounts(st.obs);return `<div class="edl">${Object.keys(c).map(k=>`<div class="edr">${tileArt(k)}<span>${esc(nm(OBS_BY[k]))}</span><button type="button" class="tib" data-less="${k}" aria-label="${esc(nm(OBS_BY[k]))}: ${esc(T('tk_less'))}">&minus;</button><b>${c[k]}</b><button type="button" class="tib" data-more="${k}" aria-label="${esc(nm(OBS_BY[k]))}: ${esc(T('tk_more'))}">+</button></div>`).join('')||`<p>${esc(T('tk_none'))}</p>`}</div>`}
+function tapShowHTML(id){const it=tapItem(id),m=TAP[id],full=tl(it),q=tl({en:it.q_en,hi:it.q_hi});return `<div class="showlist">${it.opts.map(o=>`<figure>${tapPic(m[o].pic,tl(m[o]))}<figcaption><b>${esc(T(o))}.</b> ${esc(tl(m[o]))}</figcaption></figure>`).join('')}</div><h4>${esc(T('tl_how'))}</h4>${full!==q?`<p><b>${esc(full)}</b></p>`:''}<p>${esc(tl({en:it.help_en,hi:it.help_hi}))}</p>${it.part_en?`<h4>${esc(T('tl_part'))}</h4><p>${esc(tl({en:it.part_en,hi:it.part_hi}))}</p>`:''}${it.std?`<h4>${esc(T('tl_court'))}</h4><p>${esc(it.std)}</p>`:''}`}
+function tapHush(){if(!tapHeard)return;tapHeard=false;try{speechSynthesis.cancel()}catch(e){}const b=document.querySelector('[data-tap="listen"]');if(b){b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',T('tap_listen'))}}
+function tapListen(b){if(tapHeard){tapHush();return}const box=$('s-tap'),hi=lang==='hi',vs=speechSynthesis.getVoices(),voice=vs.find(v=>v.lang.replace('_','-')===(hi?'hi-IN':'en-IN'))||vs.find(v=>v.lang.toLowerCase().startsWith(hi?'hi':'en'));if(hi&&vs.length&&!voice){toast(T('tap_novoice'));return}
+ const words=[box.querySelector('.tapq')?.textContent,box.querySelector('.taptip')?.firstChild?.textContent,...[...box.querySelectorAll('.tcw')].map(x=>[...x.children].map(y=>y.textContent).join(': '))].map(x=>(x||'').trim()).filter(Boolean);
+ tapHeard=true;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',T('tap_hush'));speechSynthesis.cancel();words.forEach((w,i)=>{const u=new SpeechSynthesisUtterance(w);u.lang=hi?'hi-IN':'en-IN';if(voice)u.voice=voice;u.rate=.95;if(i===words.length-1)u.onend=tapHush;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))tapHush()};speechSynthesis.speak(u)})}
+function tapWalkEnd(how){st.meta.walk=how;saveDraft();buzz();tapNext()}
+function tapObs(k){st.obs=st.obs||[];st.obs.push(k);saveDraft();buzz();renderWalk(k)}
+function tapDrop(k){const i=k?st.obs.lastIndexOf(k):st.obs.length-1;if(i>=0){const was=st.obs[i];st.obs.splice(i,1);if(was==='other'&&!st.obs.includes('other'))st.obsNote=''}saveDraft();renderWalk()}
+// true when the tap belonged to this flow
+function tapClick(b){const d=b.dataset;
+ if(d.pick){tapPick(b);return true}
+ if(d.wt){if(d.wt==='other'&&!otherNote())tapOther();else tapObs(d.wt);return true}
+ if(d.fix){st.meta.fix=true;tapLast=null;tapGo(d.fix);return true}
+ if(d.less||d.more){if(d.more)tapObs(d.more);else tapDrop(d.less);const s=document.querySelector('#sheet .sheetbody');if(s){s.innerHTML=tapEditHTML();(s.querySelector(d.more?`[data-more="${d.more}"]`:`[data-less="${d.less}"]`)||$('sheet-close'))?.focus()}return true}
+ switch(d.tap){
+  case 'back':tapPrev();return true;
+  case 'next':tapLast=null;tapNext();return true;
+  case 'where-ok':if(!tapHas('where')){tapErr=true;renderTap();$('f-road').focus();return true}tapNext();return true;
+  case 'undo':{const u=tapLast;if(!u)return true;tapLast=null;tapSet(u.id,u.prev);saveDraft();if(history.state&&history.state.d>0)history.back();else tapGo(u.id);return true}
+  case 'show':openSheet(T('tap_show'),tapShowHTML(st.tap));return true;
+  case 'edit':openSheet(T('tk_edit'),tapEditHTML());return true;
+  case 'other-ok':{const v=($('f-obsnote').value||'').trim();if(!v){const e=$('obsnote-err');e.hidden=false;e.textContent=T('err_other');$('f-obsnote').focus();return true}st.obsNote=v.slice(0,80);closeSheet();tapObs('other');return true}
+  case 'unwalk':tapDrop();return true;
+  case 'reached':tapWalkEnd('reached');return true;
+  case 'blocked':tapWalkEnd('blocked');return true;
+  case 'listen':tapListen(b);return true;
+  case 'lang':tapHush();lang=lang==='en'?'hi':'en';ls(()=>localStorage.setItem('fc_lang',lang));if(tapLast)tapLast.label=tapWord(tapLast.id);applyStrings();renderTap();document.querySelector('[data-tap="lang"]')?.focus();return true;
+  case 'exit':tapHush();saveDraft();toast(T('tap_kept'));location.hash='#learn';return true;
+  case 'result':{const m=tapMissing();if(m){st.meta.fix=true;tapGo(m);return true}if((st.obs||[]).includes('other')&&!otherNote()){st.meta.fix=true;tapGo('walk');return true}tapHush();tapPush('result');showStep(2);return true}
+ }
+ return false}
+
 // ---------- extra strings for this skin ----------
 Object.assign(S.en,{mark:'Right to Walk',how:'How it works',found:'As found',aud_live:'Your stretch so far',res_cap_found:'Your stretch · as found',demo_found:'A typical sector road · as found',nofp:'NO FOOTPATH',onroad:'had to step onto the road',
  pal_h:'Tap everything you found on the footpath',pal_p:'Tap once for each one you passed. Tap again for another of the same. They land on your stretch above.',pal_pq:'Tap once for each thing at this spot. Tap again for another of the same.',pal_none:'Nothing tapped yet',pal_more:'More kinds',pal_less:'Fewer kinds',pal_sum:'On this stretch',pal_sumq:'At this spot',pal_auto:'Answer suggested from what you tapped; change it if you disagree.',rm:'remove one',
@@ -1396,10 +1680,10 @@ Object.assign(S.hi,{
 
 // v1.4 (Krishna's field feedback, Dec 2026): all tiles in one grid, an open "Something else" type, photo examples, the tile guide in place
 Object.assign(S.en,{other_lbl:'What was it? A few words',other_ph:'for example a generator set or a water tanker',other_h:'Only moderators read this. Do not write names or phone numbers.',err_other:'Say in a few words what the "Something else" was.',
- sheet_h:'What each tile means',sheet_close:'Close',eg_yes:'Counts as yes',eg_no:'Counts as no',eg_need:'Photo needed',eg_h:'What to look for',eg_zoom:'Show larger',
+ sheet_h:'What each tile means',sheet_close:'Close',
  demo_note:'Demo for review. Nothing you enter here is sent or published.'});
 Object.assign(S.hi,{other_lbl:'वह क्या था? कुछ शब्दों में',other_ph:'जैसे जनरेटर सेट या पानी का टैंकर',other_h:'यह सिर्फ़ मॉडरेटर पढ़ते हैं। नाम या फ़ोन नंबर न लिखें।',err_other:'कुछ शब्दों में बताएँ कि "कुछ और" क्या था।',
- sheet_h:'हर टाइल का मतलब',sheet_close:'बंद करें',eg_yes:'हाँ माना जाएगा',eg_no:'नहीं माना जाएगा',eg_need:'फ़ोटो चाहिए',eg_h:'क्या देखना है',eg_zoom:'बड़ा करके देखें',
+ sheet_h:'हर टाइल का मतलब',sheet_close:'बंद करें',
  demo_note:'समीक्षा के लिए डेमो। यहाँ भरी गई कोई जानकारी भेजी या प्रकाशित नहीं होती।'});
 
 // ---------- state ----------
@@ -1424,7 +1708,7 @@ function sevCount(list,sev){return (list||[]).filter(id=>OBS_BY[id]&&OBS_BY[id].
 let shareBlob=null, shareURL=null, shareBusy=false, statsCache=null, statsAt=0;
 const DEMO={gate:'no',i1:'yes',i2:'partly',i3:'no',i4:'no',i5:'yes',i6:'no',i7:'partly',i8:'no',i9:'no',i10:'yes'};
 const DEMO_OBS=['parked','electric','vendor','manhole','parked'];
-function blank(){return {mode:null,locate:{road:'',area:'',from:'',to:'',side:'',divider:null,lanes:null,through:null,gates:null,land:'homes',count:''},loc:{start:null,end:null},quick:{spot_passable:null},answers:{},obs:[],obsNote:'',auto:{},meta:{date:new Date().toISOString()},owner:'unknown',name:'',org:'',hhrc:false}}
+function blank(){return {mode:null,locate:{road:'',area:'',from:'',to:'',side:'',divider:null,lanes:null,through:null,gates:null,land:null,count:''},loc:{start:null,end:null},quick:{spot_passable:null},answers:{},obs:[],obsNote:'',auto:{},meta:{date:new Date().toISOString()},owner:'unknown',name:'',org:'',hhrc:false}}
 function normalise(s){s.mode=s.mode||(Object.keys(s.answers||{}).length?'full':null);s.loc=s.loc||{start:null,end:null};s.quick=s.quick||{};if(s.quick.spot_passable==null&&s.quick.gate!=null)s.quick.spot_passable=s.quick.gate;delete s.quick.gate;s.obs=migrateObs(s.obs);s.auto=s.auto||{};if(s.locate&&s.locate.side&&!['left','right'].includes(s.locate.side)){s.locate.road=[s.locate.road,s.locate.from&&s.locate.to?`${s.locate.from} to ${s.locate.to}`:'',s.locate.side].filter(Boolean).join(', ');s.locate.side=''}return s}
 const T=k=>S[lang][k];
 const $=id=>document.getElementById(id);
@@ -1465,11 +1749,6 @@ const OBS_OLD={car:'parked',bike:'parked',stall:'shop',cart:'vendor',tin:'vendor
 function migrateObs(list){return (list||[]).map(id=>OBS_BY[id]?id:(OBS_OLD[id]||null)).filter(Boolean)}
 function obsCounts(list){const c={};for(const id of list||[])c[id]=(c[id]||0)+1;return c}
 const SURFACE_OBS=['manhole','slab','dug','water'];
-function suggestFromObs(){const list=st.obs||[];const total=list.length;const off=list.filter(id=>{const s=OBS_BY[id]?.sev;return s==='off'||s==='fall'}).length;
- const a=st.answers;st.auto=st.auto||{};
- if(a.i2==null||st.auto.i2){if(total===0){if(st.auto.i2){delete a.i2;delete st.auto.i2}}else{a.i2=(off>=1&&total>=3)||total>=4?'no':(off>=2?'no':'partly');st.auto.i2=true}}
- const surf=list.some(id=>SURFACE_OBS.includes(id));
- if(a.i7==null||st.auto.i7){if(surf){a.i7=list.some(id=>['manhole','slab','dug'].includes(id))?'no':'partly';st.auto.i7=true}else if(st.auto.i7){delete a.i7;delete st.auto.i7}}}
 function obsAsks(limit){const c=obsCounts(st.obs);const ids=Object.keys(c).sort((x,y)=>(x==='manhole'?-1:y==='manhole'?1:0));const out=[];for(const id of ids){const o=OBS_BY[id];if(o&&!out.some(p=>p.fix===o.fix))out.push(o)}return out.slice(0,limit||3)}
 
 // ---------- drawings ----------
@@ -1545,13 +1824,8 @@ function renderSteps(cur){const names=isQuick()?[T('st2q'),T('st1'),T('st3q'),T(
 function tileHTML(v,label,pressed,attr){const ic=ICON[v]||'';return `<button type="button" class="tile" ${attr} aria-pressed="${String(pressed)}">${ic}<span>${esc(label)}</span></button>`}
 function segHTML(field,opts,val,labels){return `<div class="tiles" data-field="${field}">${opts.map(o=>tileHTML(field==='side'?o:(field==='lanes'?'':o),labels?labels[o]:segLabel(field,o),val===o,`data-v="${o}"`)).join('')}</div>`}
 function segLabel(f,o){if(f==='lanes')return o==='3'?(lang==='hi'?'3 या ज़्यादा':'3 or more'):o;if(f==='side')return o==='left'?T('side_left'):T('side_right');return T(o)}
-function paletteHTML(){const c=obsCounts(st.obs);return `<div class="palwrap">${isQuick()?'':`<div class="kicker"><b>${esc(T('pal_h'))}</b></div>`}<p class="help">${esc(isQuick()?T('pal_pq'):T('pal_p'))}</p><div class="palette all" data-pal>${OBS.map(o=>`<div class="palw"><button type="button" class="pal${c[o.id]?' has':''}${o.other?' other':''}" data-ob="${o.id}" aria-label="${esc(nm(o))}">${obsIcon(o.id)}<span class="lf">${esc(nm(o))}</span><span class="ls">${esc(nms(o))}</span>${c[o.id]?`<b class="badge">${c[o.id]}</b>`:''}</button>${c[o.id]?`<button type="button" class="minus" data-rm="${o.id}" aria-label="${esc(T('rm'))}">&minus;</button>`:''}</div>`).join('')}</div>${c.other?`<label class="f othernote"><span>${esc(T('other_lbl'))}</span><input type="text" id="f-obsnote" maxlength="80" autocomplete="off" value="${esc(st.obsNote||'')}" placeholder="${esc(T('other_ph'))}"><span class="h">${esc(T('other_h'))}</span><span class="err" id="obsnote-err" role="alert" hidden></span></label>`:''}<div class="btnrow"><button type="button" class="linkbtn" id="pal-guide">${esc(T('pal_gl'))}</button></div><p class="palsum">${st.obs&&st.obs.length?`<b>${esc(isQuick()?T('pal_sumq'):T('pal_sum'))}:</b> ${Object.entries(c).map(([id,n])=>`${esc(nm(OBS_BY[id]))}${n>1?' ×'+n:''}`).join(', ')}`:esc(T('pal_none'))}</p></div>`}
-// ---------- v1.4: photo examples under each question, and a sheet that opens over the check instead of leaving it ----------
-const DEMO_ON=typeof RTW!=='undefined'&&!!RTW.demo;
-function egOne(id,v){const e=EG[id][v];const cap=T(v==='yes'?'eg_yes':'eg_no');const txt=lang==='hi'?e.hi:e.en;
- return `<button type="button" class="egb ${v}${e.src?'':' need'}" data-eg="${id}" aria-label="${esc(cap+': '+txt+' '+T('eg_zoom'))}">${e.src?`<img src="${esc(e.src)}" alt="" loading="lazy" decoding="async" width="320" height="240">`:`<span class="egph"><i>${esc(T('eg_need'))}</i></span>`}<span class="egcap">${ICON[v]||''}${esc(cap)}</span></button>`}
-function egHTML(id){const e=typeof EG!=='undefined'&&EG[id];if(!e)return '';const vs=['yes','no'].filter(v=>e[v].src||DEMO_ON);return vs.length?`<div class="eg">${vs.map(v=>egOne(id,v)).join('')}</div>`:''}
-function egSheetHTML(id){const e=EG[id];return `<div class="egbig">${['yes','no'].filter(v=>e[v].src||DEMO_ON).map(v=>{const x=e[v];const txt=lang==='hi'?x.hi:x.en;return `<figure class="${v}">${x.src?`<img src="${esc(x.src)}" alt="${esc(txt)}" loading="lazy" decoding="async">`:`<div class="egph big"><i>${esc(T('eg_need'))}</i></div>`}<figcaption><b>${esc(T(v==='yes'?'eg_yes':'eg_no'))}.</b> ${esc(txt)}</figcaption></figure>`}).join('')}</div>`}
+function paletteHTML(){const c=obsCounts(st.obs);return `<div class="palwrap"><p class="help">${esc(T('pal_pq'))}</p><div class="palette all" data-pal>${OBS.map(o=>`<div class="palw"><button type="button" class="pal${c[o.id]?' has':''}${o.other?' other':''}" data-ob="${o.id}" aria-label="${esc(nm(o))}">${tileArt(o.id)}<span class="lf">${esc(nm(o))}</span><span class="ls">${esc(nms(o))}</span>${c[o.id]?`<b class="badge">${c[o.id]}</b>`:''}</button>${c[o.id]?`<button type="button" class="minus" data-rm="${o.id}" aria-label="${esc(T('rm'))}">&minus;</button>`:''}</div>`).join('')}</div>${c.other?`<label class="f othernote"><span>${esc(T('other_lbl'))}</span><input type="text" id="f-obsnote" maxlength="80" autocomplete="off" value="${esc(st.obsNote||'')}" placeholder="${esc(T('other_ph'))}"><span class="h">${esc(T('other_h'))}</span><span class="err" id="obsnote-err" role="alert" hidden></span></label>`:''}<div class="btnrow"><button type="button" class="linkbtn" id="pal-guide">${esc(T('pal_gl'))}</button></div><p class="palsum">${st.obs&&st.obs.length?`<b>${esc(T('pal_sumq'))}:</b> ${Object.entries(c).map(([id,n])=>`${esc(nm(OBS_BY[id]))}${n>1?' ×'+n:''}`).join(', ')}`:esc(T('pal_none'))}</p></div>`}
+// ---------- a sheet that opens over the check instead of leaving it ----------
 function guideHTML(){return `<div class="guide">${OBS.map(o=>`<div class="grow">${obsIcon(o.id,'obicon sm')}<div><b>${esc(nm(o))}</b><p>${esc(o.desc)}</p><p><span class="sev ${o.sev}">${esc(SEV_LBL[lang][o.sev]||o.sev)}</span></p><p><b>${esc(T('gl_who'))}:</b> ${esc(o.who)}</p></div></div>`).join('')}</div>`}
 let sheetBack=null;
 function openSheet(title,html){let d=$('sheet');if(!d){d=document.createElement('dialog');d.id='sheet';d.className='sheet';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeSheet()});d.addEventListener('close',()=>{if(sheetBack&&document.contains(sheetBack))sheetBack.focus({preventScroll:true});sheetBack=null})}
@@ -1564,37 +1838,16 @@ function photoHTML(key,label){return `<div class="photo"><label><input type="fil
 function fixCard(f,label){return `<div class="fix"><div class="fixl"><span class="kicker"><b>${esc(label)}</b></span><div class="fixc">${esc(fixText(f))}</div><div class="small">${f.acc?`${esc(T('loc_acc'))} ${f.acc} m · `:''}<a href="${mapUrl(f)}" target="_blank" rel="noopener">${esc(T('loc_map'))}</a></div></div></div>`}
 function renderLocate(){const l=st.locate;const body=$('locate-body');$('to-audit').hidden=!st.mode;$('to-audit').textContent=isQuick()?T('see'):T('next');$('back-spot').hidden=!isQuick();
  if(!st.mode){body.innerHTML=`<h2>${esc(T('mode_h'))}</h2><div class="modes"><button type="button" class="modecard" data-mode="quick"><span class="mk">2 min</span><b>${esc(T('mode_quick'))}</b><p>${esc(T('mode_quick_p'))}</p></button><button type="button" class="modecard" data-mode="full"><span class="mk">15 min</span><b>${esc(T('mode_full'))}</b><p>${esc(T('mode_full_p'))}</p></button></div>`;return}
- const q=isQuick();
- let h=`<div class="modeline"><span class="kicker"><b>${esc(q?T('mode_quick'):T('mode_full'))}</b> · ${q?'2':'15'} min</span><button type="button" class="btn small" data-mode-reset>${esc(T('change'))}</button></div>`;
+ let h=`<div class="modeline"><span class="kicker"><b>${esc(T('mode_quick'))}</b> · 2 min</span><button type="button" class="btn small" data-mode-reset>${esc(T('change'))}</button></div>`;
  h+=`<h2>${esc(T('loc_h'))}</h2>`;
  h+=`<div class="locbox">${st.loc.start?fixCard(st.loc.start,T('loc_ok'))+`<div class="btnrow"><button type="button" class="btn small" id="loc-get">${esc(T('loc_retake'))}</button></div>`:`<button type="button" class="btn yellow" id="loc-get" ${locBusy?'disabled':''}>${ICON.pin}${esc(locBusy?T('loc_wait'):(locFail?T('loc_retake'):T('loc_btn')))}</button>`}
   <div id="loc-fallback" ${locFail?'':'hidden'}><p class="small err">${esc(T('loc_fail'))}</p><label class="f"><span>${esc(T('loc_coords'))}</span><div class="coordrow"><input type="text" id="f-coords" inputmode="decimal" placeholder="28.4502, 77.0962"><button type="button" class="btn small" id="loc-use">${esc(T('loc_use'))}</button></div></label><p class="err" id="coord-err" hidden></p></div></div>`;
  h+=`<label class="f"><span>${esc(T('side_h'))}</span>${segHTML('side',['left','right'],l.side)}</label>`;
- if(!q){h+=`<div class="paper soft" style="gap:14px"><h3>${esc(T('loc_class_h'))}</h3><p class="small">${esc(T('cls_note'))}</p><label class="f"><span>${esc(T('loc_div'))}</span>${segHTML('divider',['yes','no'],l.divider)}</label><label class="f"><span>${esc(T('loc_lanes'))}</span>${segHTML('lanes',['1','2','3'],l.lanes)}</label><label class="f"><span>${esc(T('loc_through'))}</span>${segHTML('through',['yes','no'],l.through)}</label><label class="f"><span>${esc(T('loc_gates'))}</span>${segHTML('gates',['yes','no'],l.gates)}</label><div id="classout" hidden></div></div>`;
-  h+=`<label class="f"><span>${esc(T('loc_land'))}</span><select id="f-land">${Object.keys(S[lang].land).map(k=>`<option value="${k}"${k===l.land?' selected':''}>${esc(S[lang].land[k])}</option>`).join('')}</select></label>${l.land==='other'?`<label class="f"><span>${esc(T('land_note'))}</span><input type="text" id="f-landnote" maxlength="80" value="${esc(l.landNote||'')}" placeholder="${esc(T('land_note_ph'))}"></label>`:''}<div class="paper soft" id="tierout"></div>`}
  h+=`<label class="f"><span>${esc(T('loc_name'))}</span><span class="h">${esc(T('loc_name_h'))}</span><input type="text" id="f-road" value="${esc(l.road)}" placeholder="e.g. Golf Course Road, near Genpact chowk"></label>`;
- if(!q)h+=`<label class="f"><span>${esc(T('loc_count'))}</span><span class="h">${esc(T('loc_count_h'))}</span><input type="number" id="f-count" min="0" inputmode="numeric" value="${esc(l.count)}" placeholder="optional"></label>`;
- body.innerHTML=h;if(!q)renderClassOut()}
-function renderClassOut(){const box=$('classout');if(!box)return;const c=roadClass(st.locate);if(c){box.hidden=false;box.innerHTML=`<p style="font-size:15px"><b>${esc(S[lang].cls[c])}.</b> ${esc(S[lang].clsx[c])}</p>`}else box.hidden=true;const t=$('tierout');if(t){t.innerHTML=`<p style="font-size:15px">${esc(S[lang].tier[st.locate.land])}</p>`}}
-function takeFix(which){locBusy=true;locFail=false;renderLocate();getFix((f,err)=>{locBusy=false;if(f){st.loc[which]=f;if(which==='start'&&st.loc.end&&distM(f,st.loc.end)<20)st.loc.end=null;saveDraft();toast(T('loc_ok'))}else{locFail=true}if(step===0)renderLocate();else renderEnd()})}
+ body.innerHTML=h}
+function takeFix(which){const again=()=>isQuick()?renderLocate():renderTap();locBusy=true;locFail=false;again();getFix((f,err)=>{locBusy=false;if(f){st.loc[which]=f;if(which==='start'&&st.loc.end&&distM(f,st.loc.end)<20)st.loc.end=null;saveDraft();toast(T('loc_ok'))}else{locFail=true}again()})}
 
-// ---------- render: walk (full) ----------
-function renderItems(){const a=st.answers;const noFp=a.i1==='no';let html='';let k=0;for(const it of ITEMS){const full=lang==='hi'?it.hi:it.en,q=(lang==='hi'?it.q_hi:it.q_en)||full,help=lang==='hi'?it.help_hi:it.help_en;const cls=it.gate?'item gate':'item';let head;if(it.gate)head=T('gate_lbl');else if(it.anchor)head=T('anchor_lbl');else{k++;head=`${T('item_lbl')} ${k}`}
-  let body='';if(it.anchor){body=`<div class="tiles five" data-ans="${it.id}">${S[lang].anchors.map((o,i)=>tileHTML('',o,a[it.id]===i,`data-v="${i}"`)).join('')}</div>`}
-  else if(noFp&&it.nf){body=`<p class="moot">${esc(T('moot'))}</p>`}
-  else{const pal=it.id==='i2'?paletteHTML():'';const auto=(it.id==='i2'&&st.auto&&st.auto.i2)||(it.id==='i7'&&st.auto&&st.auto.i7);body=`${pal}<div class="tiles" data-ans="${it.id}">${it.opts.map(o=>tileHTML(o,T(o),a[it.id]===o,`data-v="${o}"`)).join('')}</div>${auto?`<p class="autonote">${esc(T('pal_auto'))}</p>`:''}`}
-  const why=it.anchor?`<div class="help">${esc(help)}</div>`:`<details class="why"><summary>${esc(T('counts'))}</summary>${q!==full?`<p><b>${esc(full)}</b></p>`:''}<p>${esc(help)}</p>${it.std?`<p>${esc(it.std)}</p>`:''}</details>`;
-  const ph=(it.anchor||(noFp&&it.nf))?'':photoHTML(it.id);
-  html+=`<div class="${cls}" data-item="${it.id}" role="group" aria-labelledby="q-${it.id}" tabindex="-1"><div class="num"><span>${esc(head)}</span></div><div class="q" id="q-${it.id}">${esc(q)}</div>${(it.anchor||(noFp&&it.nf))?'':egHTML(it.id)}${body}${it.part_en&&!(noFp&&it.nf)?`<p class="parthint">${esc(lang==='hi'?it.part_hi:it.part_en)}</p>`:''}${why}${ph}</div>`}
- $('items').innerHTML=html;renderEnd();renderLive(true)}
-function nextItem(id){const items=[...document.querySelectorAll('#items .item')];const i=items.findIndex(x=>x.dataset.item===id);for(const el of items.slice(i+1)){const seg=el.querySelector('.tiles[data-ans]');if(!seg||seg.querySelector('[aria-pressed="true"]'))continue;const bar=document.querySelector('#s-audit .livebar');document.documentElement.style.setProperty('--liveh',(bar?bar.offsetHeight:0)+'px');el.scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});return}}
-function renderEnd(){const w=$('endwrap');if(!w)return;if(!st.loc.start){w.innerHTML='';return}const len=stretchLen();w.innerHTML=st.loc.end?`<span class="endchip">${ICON.pin}${esc(T('end_done'))}${len?` · ${esc(T('distance_separation'))}: ${len} m`:''}</span>`:`<button type="button" class="btn small" id="end-here" ${locBusy?'disabled':''}>${ICON.pin}${esc(locBusy?T('loc_wait'):T('end_btn'))}</button>`}
-function refreshPalette(){const old=document.querySelector('#s-audit .palwrap, #s-quick .palwrap');if(old)old.outerHTML=paletteHTML();['i2','i7'].forEach(id=>{const seg=document.querySelector(`[data-ans="${id}"]`);if(!seg)return;seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(st.answers[id]===b.dataset.v)));const item=document.querySelector(`[data-item="${id}"]`);if(!item)return;let note=item.querySelector('.autonote');if(st.auto&&st.auto[id]){if(!note){note=document.createElement('p');note.className='autonote';note.textContent=T('pal_auto');seg.insertAdjacentElement('afterend',note)}}else if(note)note.remove()})}
-function progress(){const a=st.answers;let n=0,tot=0;for(const it of ITEMS){if(it.anchor)continue;if(a.i1==='no'&&it.nf)continue;tot++;if(a[it.id]!=null)n++}return {n,tot}}
-function walkerY(){const onRoad=st.answers.gate==='no';const noFp=st.answers.i1==='no';const narrow=st.answers.i5==='no'&&!noFp;return onRoad?236:(noFp?118:(narrow?138:112))}
-function renderLive(full,opts){opts=opts||{};const box=$('live-street');if(!box||isQuick())return;const p=progress();$('aud-count').textContent=`${p.n} / ${p.tot}`;const frac=p.tot?p.n/p.tot:0;
- if(full||!box.firstChild||opts.redraw){const first=!box.firstChild;box.innerHTML=stripSVG(st.answers,'found',{id:'live',walker:frac,lastObs:opts.lastObs,obs:st.obs||[]});if(first&&!reduced){box.classList.add('reveal');setTimeout(()=>box.classList.remove('reveal'),900)}}
- const g=box.querySelector('.walker');if(g){g.style.transform=`translate(${30+Math.round(frac*930)}px,${walkerY()}px)`;if(!reduced){g.classList.add('moving');clearTimeout(g._m);g._m=setTimeout(()=>g.classList.remove('moving'),650)}}}
+function refreshPalette(){const old=document.querySelector('#s-quick .palwrap');if(old)old.outerHTML=paletteHTML()}
 
 // ---------- render: quick spot ----------
 function renderQuick(){const g=st.quick.spot_passable;$('to-card-q').textContent=T('next');$('quick-body').innerHTML=`${carried?`<p class="note">${esc(T('try_carry'))}</p>`:''}<div class="livebar"><div class="meta"><span>${esc(T('quick_live'))}</span><span>${(st.obs||[]).length||''}</span></div><div class="street" id="quick-street"></div></div><h2>${esc(T('quick_h'))}</h2>${paletteHTML()}<div class="item gate" role="group" aria-labelledby="q-spot"><div class="num"><span>${esc(T('quick_gate_lbl'))}</span></div><div class="q" id="q-spot">${esc(T('quick_gate'))}</div><div class="tiles" data-ans="qgate">${['yes','no'].map(o=>tileHTML(o,T(o),g===o,`data-v="${o}"`)).join('')}</div></div>${photoHTML('spot',T('quick_photo'))}<p class="small">${esc(T('photo_note'))}</p>`;renderQuickStreet()}
@@ -1628,7 +1881,7 @@ function renderCard(){const l=st.locate;const d=new Date(st.meta.date);const q=i
 
 // ---------- Phase 1: add to the record, share card, counter ----------
 function submitRow(id){const l=st.locate,a=st.answers,q=isQuick();const s=st.loc.start,e=st.loc.end;const r=q?null:scoreOf(a);const c=q?null:roadClass(l);
- const row={id,mode:q?'quick':'full',method:'footpath-check-v1.4',lat:s?s.lat:null,lon:s?s.lon:null,acc_m:s&&s.acc?Math.min(5000,Math.round(s.acc)):null,end_lat:(!q&&e)?e.lat:null,end_lon:(!q&&e)?e.lon:null,length_m:q?null:stretchLen(),side:l.side||null,road:(l.road||'').trim().slice(0,160)||null,sector:(l.area||'').slice(0,60)||null,land:q||l.land==='other'?null:l.land,road_class:c,owner:st.owner||'unknown',gate:q?null:(a.gate||null),spot_passable:q?(st.quick.spot_passable||null):null,answers:q?{}:a,obs:obsCounts(st.obs),score:r?r.s:null,band:r?r.band:null,anchor:(!q&&a.anchor!=null)?a.anchor:null,ped_count:(!q&&l.count!=='')?Math.min(10000,Math.max(0,parseInt(l.count,10)||0)):null,lang,first_name:(st.meta.first||'').trim().slice(0,40)||null,consent:true,client_id:rtwClientId(),photo_count:0,status:'pending'};const note=otherNote();if(note)row.obs_note=note;return row}
+ const row={id,mode:q?'quick':'full',method:'footpath-check-v1.5',lat:s?s.lat:null,lon:s?s.lon:null,acc_m:s&&s.acc?Math.min(5000,Math.round(s.acc)):null,end_lat:(!q&&e)?e.lat:null,end_lon:(!q&&e)?e.lon:null,length_m:q?null:stretchLen(),side:l.side||null,road:(l.road||'').trim().slice(0,160)||null,sector:(l.area||'').slice(0,60)||null,land:q||l.land==='other'?null:l.land,road_class:c,owner:st.owner||'unknown',gate:q?null:(a.gate||null),spot_passable:q?(st.quick.spot_passable||null):null,answers:q?{}:a,obs:obsCounts(st.obs),score:r?r.s:null,band:r?r.band:null,anchor:(!q&&a.anchor!=null)?a.anchor:null,ped_count:(!q&&l.count!=='')?Math.min(10000,Math.max(0,parseInt(l.count,10)||0)):null,lang,first_name:(st.meta.first||'').trim().slice(0,40)||null,consent:true,client_id:rtwClientId(),photo_count:0,status:'pending'};const note=otherNote();if(note)row.obs_note=note;return row}
 function renderSubmit(){const box=$('submitout');if(!box)return;if(typeof RTW_ON!=='function'||!RTW_ON()){box.hidden=true;box.innerHTML='';return}box.hidden=false;const sub=st.meta.sub;
  if(sub){const fresh=!!sub.fresh;delete sub.fresh;box.innerHTML=`<div class="paper submit done${fresh?' fresh':''}"><div class="donetop">${pinSVG()}<div class="block" style="gap:6px"><span class="kicker"><b>${esc(T('sub_wait'))}</b></span><h3>${esc(T('sub_hd'))}</h3></div></div><ol class="tl"><li class="on">${esc(T('sub_tl1'))}</li><li class="now">${esc(T('sub_tl2'))}</li><li>${esc(T('sub_tl3'))}</li></ol>${(sub.total||sub.mine)?`<div class="cnt">${sub.total?`<div class="cntn"><span class="n" id="sub-total">${sub.total}</span><span class="l">${esc(T('sub_total'))}</span></div>`:''}${sub.mine?`<div class="cntn"><span class="n">${sub.mine}</span><span class="l">${esc(T('sub_mine'))}</span></div>`:''}</div>`:''}<p class="small">${esc(T('sub_done_p'))}</p><div class="btnrow">${isQuick()?'':`<button type="button" class="btn yellow" id="sub-next">${esc(T('sub_next'))}</button>`}<button type="button" class="btn${isQuick()?' yellow':''}" id="sub-share">${esc(T('sub_share'))}</button><button type="button" class="btn" id="sub-again">${esc(isQuick()?T('sub_again'):T('sub_again_full'))}</button></div><p class="small">${esc(T('sub_ref'))} <b>${esc(rtwShort(sub.id))}</b> · ${esc(fmt(new Date(sub.at)))}${sub.photos?` · ${sub.photos} ${esc(sub.photos===1?T('sub_photo'):T('sub_photos'))}`:''}</p><div class="btnrow"><a class="btn small" href="map.html">${esc(T('cnt_map'))}</a></div></div>`;return}
  box.innerHTML=`<div class="paper submit"><span class="kicker"><b>${esc(T('sub_h'))}</b></span><p class="small">${esc(T('sub_p'))} <a href="privacy.html">${esc(T('sub_priv'))}</a></p>
@@ -1689,7 +1942,7 @@ function lblK(box){const w=(box&&box.clientWidth)||window.innerWidth;return w<60
 function renderDemo(opts){opts=opts||{};const box=$('demo-street');if(!box)return;const mine=tryObs.length>0;const forced=mine&&sevCount(tryObs,'off')>0;const a=mine?{i1:'yes',gate:forced?'no':null}:Object.assign({obs:DEMO_OBS},DEMO);const k=lblK(box);box.innerHTML=`<div class="layer ${demoMode==='standard'?'hide':''}">${mine?stripSVG(a,'found',{id:'df',labels:true,lblScale:k,obs:tryObs,lastObs:opts.lastObs,bare:true,walker:forced?null:.1}):stripSVG(a,'found',{id:'df',labels:true,lblScale:k})}</div><div class="layer ${demoMode==='found'?'hide':''}" style="position:relative">${stripSVG(a,'standard',{id:'ds',labels:true,lblScale:k})}</div>`;$('demo-toggle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===demoMode)));$('demo-cap').innerHTML=esc(demoMode==='found'?(mine?T('try_cap'):T('demo_found')):T('demo_std'));renderTry()}
 function panDemo(x){const w=$('demo-wrap'),st_=$('demo-street');if(!w||!st_||w.scrollWidth<=w.clientWidth+4)return;w.scrollTo({left:Math.max(0,x/1000*st_.clientWidth-w.clientWidth/2),behavior:reduced?'auto':'smooth'})}
 function renderTry(){const box=$('try-pal');if(!box)return;const c=obsCounts(tryObs);const n=tryObs.length;box.innerHTML=`<div class="kicker"><b>${esc(T('try_h'))}</b></div><p class="help">${esc(T('try_p'))}</p><div class="palette">${OBS.filter(o=>!o.more&&!o.other).map(o=>`<div class="palw"><button type="button" class="pal${c[o.id]?' has':''}" data-try="${o.id}" aria-label="${esc(nm(o))}">${obsIcon(o.id)}<span>${esc(nm(o))}</span>${c[o.id]?`<b class="badge${tryObs[tryLast]===o.id?' pop':''}">${c[o.id]}</b>`:''}</button></div>`).join('')}</div><p class="palsum trysum" aria-live="polite">${n?`<b>${esc(T('try_sum')(n,sevCount(tryObs,'off'),sevCount(tryObs,'fall')))}</b>`:esc(T('pal_none'))}</p>${n?`<div class="btnrow"><button type="button" class="btn yellow" id="try-go">${esc(T('try_go'))}</button><button type="button" class="btn small" id="try-reset">${esc(T('try_reset'))}</button></div><p class="small">${esc(T('try_note'))}</p>`:''}`;tryLast=-1}
-function tryGo(){const busy=!!(st.loc.start||Object.keys(st.answers||{}).length);if(!busy){st=blank();photos={};st.mode='quick';st.obs=[]}st.obs=(st.obs||[]).concat(tryObs);if(!st.mode)st.mode='quick';suggestFromObs();saveDraft();tryObs=[];if(isQuick()){step=0;carried=true}location.hash='#check'}
+function tryGo(){const busy=!!(st.loc.start||Object.keys(st.answers||{}).length);if(!busy){st=blank();photos={};st.mode='quick';st.obs=[]}st.obs=(st.obs||[]).concat(tryObs);if(!st.mode)st.mode='quick';saveDraft();tryObs=[];if(isQuick()){step=0;carried=true}location.hash='#check'}
 function startDemo(){clearInterval(demoTimer);if(reduced||tryObs.length)return;demoTimer=setInterval(()=>{if(document.hidden||$('v-learn').hidden)return;demoMode=demoMode==='found'?'standard':'found';renderDemo()},5500)}
 function renderGloss(){const g=$('gloss');if(!g)return;const det=$('gloss-detail');g.innerHTML=OBS.map(o=>`<div class="palw"><button type="button" class="pal${o.id===glossSel?' sel':''}" data-gl="${o.id}" aria-pressed="${String(o.id===glossSel)}">${obsIcon(o.id)}<span>${esc(nm(o))}</span></button></div>`).join('');const o=OBS_BY[glossSel]||OBS[0];const sv=SEV_LBL[lang][o.sev]||o.sev;
  det.innerHTML=`<div class="gl"><div class="glpic"><svg viewBox="0 20 140 150" aria-hidden="true"><rect x="0" y="20" width="140" height="130" style="fill:var(--s-paver)"/><path d="M0 60H140M0 100H140M70 20V60M35 60V100M105 60V100M70 100V150" style="stroke:var(--s-line);stroke-width:1.5"/><g class="ob drop">${obsGlyph(o.id,70,150)}</g><rect x="0" y="150" width="70" height="12" style="fill:var(--s-yellow)"/><rect x="70" y="150" width="70" height="12" style="fill:var(--s-ink)"/><rect x="0" y="162" width="140" height="8" style="fill:var(--s-asphalt)"/></svg></div><div class="gltext"><h3>${esc(nm(o))}</h3><p class="small" lang="${lang==='hi'?'en':'hi'}">${esc(lang==='hi'?o.en:o.hi)}</p><p class="muted">${esc(o.desc)}</p><dl><dt>${esc(T('gl_sev'))}</dt><dd><span class="sev ${o.sev}">${esc(sv)}</span></dd><dt>${esc(T('gl_rule'))}</dt><dd>${esc(o.rule)}</dd><dt>${esc(T('gl_who'))}</dt><dd>${esc(o.who)}</dd><dt>${esc(T('gl_fix'))}</dt><dd>${esc(o.fix)}</dd></dl></div></div>`;glossPlace(g,det)}
@@ -1699,50 +1952,47 @@ function glossPlace(g,det){const cols=Math.max(1,(getComputedStyle(g).gridTempla
 // ---------- navigation ----------
 function focusHeading(scope){const h=scope&&scope.querySelector('h1,h2,h3');if(!h)return;h.tabIndex=-1;requestAnimationFrame(()=>h.focus({preventScroll:true}))}
 function showStep(i){vt(()=>showStepNow(i))}
-function showStepNow(i){step=i;const q=isQuick();const loc=q?i===1:i===0,qk=q&&i===0,au=!q&&i===1;$('s-locate').hidden=!loc;$('s-audit').hidden=!au;$('s-quick').hidden=!qk;$('s-card').hidden=i!==2;$('s-notice').hidden=i!==3;renderSteps(i);if(loc)renderLocate();if(qk)renderQuick();if(au)renderItems();if(i===2)renderCard();if(i===3)renderNotice();window.scrollTo({top:0});focusHeading(loc?$('s-locate'):qk?$('s-quick'):au?$('s-audit'):$(i===2?'s-card':'s-notice'))}
+function showStepNow(i){step=i;const q=isQuick(),tap=st.mode==='full'&&i<2,loc=!tap&&(q?i===1:i===0),qk=q&&i===0;document.body.classList.toggle('tapping',tap);$('s-tap').hidden=!tap;$('s-locate').hidden=!loc;$('s-quick').hidden=!qk;$('s-card').hidden=i!==2;$('s-notice').hidden=i!==3;renderSteps(i);if(tap)tapEnter(i);if(loc)renderLocate();if(qk)renderQuick();if(i===2)renderCard();if(i===3)renderNotice();window.scrollTo({top:0});focusHeading(tap?$('s-tap'):loc?$('s-locate'):qk?$('s-quick'):$(i===2?'s-card':'s-notice'))}
 function route(){vt(routeNow)}
-function routeNow(){let h=(location.hash||'#learn').replace('#','');if(h==='how'){h='learn'}const VIEWS=['learn','check','saved','problems'];if(!VIEWS.includes(h))h='learn';VIEWS.forEach(v=>{$('v-'+v).hidden=v!==h;const a=$('nav-'+v);if(a){if(v===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}});if(h==='learn'){renderDemo();renderNumbers();if(typeof renderCards==='function')renderCards()}if(h==='problems')renderGloss();if(h==='check'){if(booted&&st.meta&&st.meta.sub&&!openSaved&&(lastView!=='check'||forceNew)){carried=false;st=blank();photos={};shareBlob=null;step=0;saveDraft()}openSaved=false;forceNew=false;showStepNow(step)}lastView=h;if(h==='saved')renderSaved();window.scrollTo({top:0});if(h!=='check'&&document.activeElement!==document.body)focusHeading($('v-'+h))}
-function afterObsChange(lastIdx){suggestFromObs();saveDraft();refreshPalette();if(isQuick())renderQuickStreet(lastIdx);else renderLive(false,{redraw:true,lastObs:lastIdx})}
+function routeNow(){document.body.classList.remove('tapping');tapHush();let h=(location.hash||'#learn').replace('#','');if(h==='how'){h='learn'}const VIEWS=['learn','check','saved','problems'];if(!VIEWS.includes(h))h='learn';VIEWS.forEach(v=>{$('v-'+v).hidden=v!==h;const a=$('nav-'+v);if(a){if(v===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}});if(h==='learn'){renderDemo();renderNumbers();if(typeof renderCards==='function')renderCards()}if(h==='problems')renderGloss();if(h==='check'){if(booted&&st.meta&&st.meta.sub&&!openSaved&&(lastView!=='check'||forceNew)){carried=false;st=blank();photos={};shareBlob=null;step=0;saveDraft()}openSaved=false;forceNew=false;showStepNow(step)}lastView=h;if(h==='saved')renderSaved();window.scrollTo({top:0});if(h!=='check'&&document.activeElement!==document.body)focusHeading($('v-'+h))}
+function afterObsChange(lastIdx){saveDraft();refreshPalette();renderQuickStreet(lastIdx)}
 
 // ---------- events ----------
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(tapClick(b))return;
  const seg=b.closest('.tiles');
- if(b.dataset.photoRemove){const key=b.dataset.photoRemove;if(photos[key]){URL.revokeObjectURL(photos[key].url);delete photos[key]}if(step===2){const checked=$('sub-consent')?.checked;renderCard();if(checked&&$('sub-consent'))$('sub-consent').checked=true;focusHeading($('photosout'))}else if(isQuick()){renderQuick();focusHeading($('s-quick'))}else{renderItems();document.querySelector(`[data-item="${key}"]`)?.focus()}return}
+ if(b.dataset.photoRemove){const key=b.dataset.photoRemove;if(photos[key]){URL.revokeObjectURL(photos[key].url);delete photos[key]}if(step===2){const checked=$('sub-consent')?.checked;renderCard();if(checked&&$('sub-consent'))$('sub-consent').checked=true;focusHeading($('photosout'))}else if(isQuick()){renderQuick();focusHeading($('s-quick'))}else{renderTap();focusHeading($('s-tap'))}return}
  if(b.dataset.mode){st.mode=b.dataset.mode;saveDraft();showStep(0);return}
  if(b.hasAttribute('data-mode-reset')||b.id==='back-locate-q'){st.mode=null;saveDraft();showStep(0);return}
  if(b.id==='back-spot'){showStep(0);return}
  if(b.id==='loc-get'){takeFix('start');return}
  if(b.id==='end-here'){takeFix('end');return}
- if(b.id==='loc-use'){const f=parseCoords($('f-coords').value);const err=$('coord-err');if(!f){err.hidden=false;err.textContent=T('loc_badcoords');return}st.loc.start=f;locFail=false;saveDraft();renderLocate();return}
- if(seg&&seg.dataset.field){st.locate[seg.dataset.field]=b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderClassOut();saveDraft();return}
+ if(b.id==='loc-use'){const f=parseCoords($('f-coords').value);const err=$('coord-err');if(!f){err.hidden=false;err.textContent=T('loc_badcoords');return}st.loc.start=f;locFail=false;saveDraft();if(isQuick())renderLocate();else renderTap();return}
+ if(seg&&seg.dataset.field){st.locate[seg.dataset.field]=b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));saveDraft();return}
  if(b.dataset.try){if(!tryObs.length){clearInterval(demoTimer);demoMode='found'}tryObs.push(b.dataset.try);tryLast=tryObs.length-1;demoMode='found';buzz();renderDemo({lastObs:tryLast});panDemo(obsPlacement(tryObs)[tryLast].x);document.querySelector(`.pal[data-try="${b.dataset.try}"]`)?.focus({preventScroll:true});return}
  if(b.id==='try-reset'){tryObs=[];renderDemo();startDemo();document.querySelector('.pal[data-try]')?.focus({preventScroll:true});return}
  if(b.id==='try-go'){tryGo();return}
  if(b.dataset.ob){buzz();st.obs=st.obs||[];st.obs.push(b.dataset.ob);afterObsChange(st.obs.length-1);const bd=document.querySelector(`.pal[data-ob="${b.dataset.ob}"] .badge`);if(bd)bd.classList.add('pop');if(b.dataset.ob==='other'){const n=$('f-obsnote');if(n&&!n.value)n.focus()}return}
  if(b.dataset.rm){const i=st.obs.lastIndexOf(b.dataset.rm);if(i>=0)st.obs.splice(i,1);afterObsChange();return}
  if(seg&&seg.dataset.ans==='qgate'){st.quick.spot_passable=b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));saveDraft();buzz();renderQuickStreet();return}
- if(seg&&seg.dataset.ans){const id=seg.dataset.ans;const v=id==='anchor'?+b.dataset.v:b.dataset.v;st.answers[id]=v;if(st.auto&&st.auto[id])delete st.auto[id];seg.closest('.item')?.removeAttribute('aria-invalid');saveDraft();buzz();if(id==='i1'||id==='gate'||id==='i5'){renderItems();document.querySelector(`[data-ans="${id}"] [data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});if(id!=='anchor')nextItem(id)}else{seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const note=seg.parentElement.querySelector('.autonote');if(note)note.remove();renderLive(false,{redraw:true});if(id!=='anchor')nextItem(id)}return}
  if(b.id==='pal-guide'){openSheet(T('sheet_h'),guideHTML());return}
- if(b.dataset.eg){openSheet(T('eg_h'),egSheetHTML(b.dataset.eg));return}
  if(b.id==='sheet-close'){closeSheet();return}
  if(b.dataset.gl){glossSel=b.dataset.gl;renderGloss();return}
  if(b.closest('#demo-toggle')){demoMode=b.dataset.m;renderDemo();startDemo();return}
  if(b.closest('#res-toggle')){resMode=b.dataset.m;renderResStreet();return}
  if(b.id==='langbtn'){lang=lang==='en'?'hi':'en';ls(()=>localStorage.setItem('fc_lang',lang));applyStrings();route();return}
- if(b.id==='to-audit'){const l=st.locate;const hasPlace=!!(st.loc.start||l.road);const ok=hasPlace&&l.side&&(isQuick()||roadClass(l));$('loc-err').hidden=!!ok;if(!ok){$('loc-err').textContent=isQuick()?T('err_loc_q'):T('err_loc');const f=!hasPlace?$('f-road'):(!l.side?document.querySelector('[data-field="side"] button'):document.querySelector(`[data-field="${['divider','lanes','through','gates'].find(x=>l[x]==null)}"] button`));f?.focus();return}showStep(isQuick()?2:1);return}
- if(b.id==='back-locate'){showStep(0);return}
- if(b.id==='to-card'){if(needNote('aud-err'))return;const missing=firstMissing(st.answers);$('aud-err').hidden=!missing;if(missing){$('aud-err').textContent=`${T('err_first')}: ${lang==='hi'?missing.hi:missing.en}`;const item=document.querySelector(`[data-item="${missing.id}"]`);item?.setAttribute('aria-invalid','true');item?.focus();return}showStep(2);return}
+ if(b.id==='to-audit'){const l=st.locate;const hasPlace=!!(st.loc.start||l.road);const ok=hasPlace&&l.side;$('loc-err').hidden=!!ok;if(!ok){$('loc-err').textContent=T('err_loc_q');const f=!hasPlace?$('f-road'):document.querySelector('[data-field="side"] button');f?.focus();return}showStep(2);return}
  if(b.id==='to-card-q'){if(needNote('quick-err'))return;const ok=quickComplete();$('quick-err').hidden=ok;if(!ok){$('quick-err').textContent=T('err_quick');focusHeading($('s-quick'));return}showStep(1);return}
  if(b.id==='back-audit'){showStep(1);return}
  if(b.id==='to-notice'){showStep(3);return}
  if(b.id==='back-card'){showStep(2);return}
  if(b.id==='save-check'){const list=ls(()=>JSON.parse(localStorage.getItem('fc_saved')||'[]'))||[];const rec=JSON.parse(JSON.stringify(st));rec.meta.saved=new Date().toISOString();rec.meta.photos=Object.keys(photos).length;list.unshift(rec);if(ls(()=>localStorage.setItem('fc_saved',JSON.stringify(list)))===null&&!ls(()=>localStorage.getItem('fc_saved'))){toast('Could not save in this browser');return}toast(T('saved_ok'));return}
- if(b.id==='copy-json'){const rec=JSON.parse(JSON.stringify(st));rec.meta.photos=Object.keys(photos).length;if(!isQuick()){rec.result=scoreOf(st.answers);delete rec.result.fails}rec.obstructions=obsCounts(st.obs);rec.length_m=isQuick()?null:stretchLen();rec.method='footpath-check-v1.4';copyText(JSON.stringify(rec,null,1));return}
+ if(b.id==='copy-json'){const rec=JSON.parse(JSON.stringify(st));rec.meta.photos=Object.keys(photos).length;if(!isQuick()){rec.result=scoreOf(st.answers);delete rec.result.fails}rec.obstructions=obsCounts(st.obs);rec.length_m=isQuick()?null:stretchLen();rec.method='footpath-check-v1.5';copyText(JSON.stringify(rec,null,1));return}
  if(b.id==='copy-notice'){copyText($('f-notice').value);return}
  if(b.id==='sub-btn'){doSubmit();return}
  if(b.id==='sub-share'){const s=$('shareout');if(s&&!s.hidden){s.scrollIntoView({block:'center',behavior:reduced?'auto':'smooth'});($('share-btn')||s).focus({preventScroll:true})}return}
- if(b.id==='sub-next'){const p=st;carried=false;st=blank();st.mode='full';for(const k of ['road','area','side','divider','lanes','through','gates','land','landNote','count'])if(p.locate[k]!=null)st.locate[k]=p.locate[k];st.locate.count='';st.owner=p.owner;st.meta.first=p.meta.first;if(p.loc.end)st.loc.start=p.loc.end;photos={};locFail=false;shareBlob=null;saveDraft();showStep(0);$('resume').hidden=false;$('resume').textContent=T('next_note');return}
+ if(b.id==='sub-next'){const p=st;carried=false;st=blank();st.mode='full';for(const k of ['road','area','side','divider','lanes','through','gates','land','landNote','count'])if(p.locate[k]!=null)st.locate[k]=p.locate[k];st.locate.count='';st.owner=p.owner;st.meta.first=p.meta.first;if(p.loc.end)st.loc.start=p.loc.end;st.meta.carry=true;photos={};locFail=false;shareBlob=null;saveDraft();showStep(0);return}
  if(b.id==='sub-again'){carried=false;const m_=st.mode||'quick';st=blank();st.mode=m_;photos={};locFail=false;shareBlob=null;saveDraft();showStep(0);return}
  if(b.id==='share-btn'){doShare();return}
  if(b.id==='share-dl'){downloadShare();return}
@@ -1750,12 +2000,12 @@ document.addEventListener('click',e=>{
  if(b.dataset.cardDl){cardDownload(b.dataset.cardDl);return}
  if(b.id==='new-check'||b.id==='new-check-card'){if(!st.meta.sub&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=T('new_sure');return}b.dataset.armed='';b.textContent=T('new');carried=false;st=blank();photos={};locFail=false;shareBlob=null;ls(()=>localStorage.removeItem('fc_draft'));showStep(0);return}
  if(b.dataset.open!=null){const list=ls(()=>JSON.parse(localStorage.getItem('fc_saved')||'[]'))||[];st=normalise(list[+b.dataset.open]);photos={};step=2;openSaved=true;location.hash='#check';if(location.hash==='#check')route();return}
- if(b.dataset.copy!=null){const list=ls(()=>JSON.parse(localStorage.getItem('fc_saved')||'[]'))||[];const rec=normalise(list[+b.dataset.copy]);if(rec.mode!=='quick'){rec.result=scoreOf(rec.answers);delete rec.result.fails}rec.obstructions=obsCounts(rec.obs);rec.method='footpath-check-v1.4';copyText(JSON.stringify(rec,null,1));return}
+ if(b.dataset.copy!=null){const list=ls(()=>JSON.parse(localStorage.getItem('fc_saved')||'[]'))||[];const rec=normalise(list[+b.dataset.copy]);if(rec.mode!=='quick'){rec.result=scoreOf(rec.answers);delete rec.result.fails}rec.obstructions=obsCounts(rec.obs);rec.method='footpath-check-v1.5';copyText(JSON.stringify(rec,null,1));return}
  if(b.dataset.del!=null){if(b.dataset.armed==='0'){b.dataset.armed='1';b.textContent=T('del_sure');return}const list=ls(()=>JSON.parse(localStorage.getItem('fc_saved')||'[]'))||[];list.splice(+b.dataset.del,1);ls(()=>localStorage.setItem('fc_saved',JSON.stringify(list)));renderSaved();return}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-road'){st.locate.road=t.value;saveDraft()}if(t.id==='f-obsnote'){st.obsNote=t.value;saveDraft();if(t.value.trim()){t.removeAttribute('aria-invalid');const e=$('obsnote-err');if(e)e.hidden=true}}if(t.id==='f-landnote'){st.locate.landNote=t.value;saveDraft()}if(t.id==='f-count'){st.locate.count=t.value;saveDraft()}if(t.id==='f-name'){st.name=t.value;updateNotice()}if(t.id==='f-org'){st.org=t.value;updateNotice()}if(t.id==='sub-name'){st.meta.first=t.value;saveDraft()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-road'){st.locate.road=t.value;saveDraft()}if(t.id==='f-obsnote'){st.obsNote=t.value;saveDraft();if(t.value.trim()){t.removeAttribute('aria-invalid');const e=$('obsnote-err');if(e)e.hidden=true}}if(t.id==='f-count'){st.locate.count=t.value;saveDraft()}if(t.id==='f-name'){st.name=t.value;updateNotice()}if(t.id==='f-org'){st.org=t.value;updateNotice()}if(t.id==='sub-name'){st.meta.first=t.value;saveDraft()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-coords'){e.preventDefault();const b=$('loc-use');if(b)b.click()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='f-land'){st.locate.land=t.value;saveDraft();renderLocate();$('f-land')?.focus()}if(t.id==='f-owner'){st.owner=t.value;updateNotice()}if(t.id==='f-hhrc'){st.hhrc=t.checked;updateNotice()}if(t.id==='sub-sector'){st.locate.area=t.value;saveDraft()}if(t.id==='sub-owner'){st.owner=t.value;saveDraft()}if(t.dataset.ph){const f=t.files&&t.files[0];if(f){if(photos[t.dataset.ph])URL.revokeObjectURL(photos[t.dataset.ph].url);photos[t.dataset.ph]={url:URL.createObjectURL(f),name:f.name,file:f};if(isQuick())renderQuick();else renderItems()}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='f-owner'){st.owner=t.value;updateNotice()}if(t.id==='f-hhrc'){st.hhrc=t.checked;updateNotice()}if(t.id==='sub-sector'){st.locate.area=t.value;saveDraft()}if(t.id==='sub-owner'){st.owner=t.value;saveDraft()}if(t.dataset.ph){const f=t.files&&t.files[0];if(f){if(photos[t.dataset.ph])URL.revokeObjectURL(photos[t.dataset.ph].url);photos[t.dataset.ph]={url:URL.createObjectURL(f),name:f.name,file:f};if(isQuick())renderQuick();else renderTap()}}});
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const l=e.target.closest('a[href="#check"]');if(l&&location.hash==='#check'&&st.meta&&st.meta.sub){e.preventDefault();forceNew=true;route()}});
 function setTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px')}

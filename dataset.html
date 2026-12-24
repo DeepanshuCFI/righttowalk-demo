@@ -196,6 +196,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .score .n{font-family:var(--head);font-weight:700;font-size:clamp(72px,18vw,120px);line-height:.85;font-variant-numeric:tabular-nums;color:var(--ink)}
 .score .n.g{color:var(--green)} .score .n.a{color:var(--amber)} .score .n.r{color:var(--red)}
 .score .band{font-family:var(--head);font-weight:700;font-size:clamp(22px,5vw,30px);text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
+.score .band{background:none;box-shadow:none;clip-path:none;padding:0;display:block} /* the full-width .band section below must not touch the score label */
 .score .band.g{color:var(--green)} .score .band.a{color:var(--amber)} .score .band.r{color:var(--red)}
 .score .of{font-size:14px;color:var(--ink-2)}
 .gatechip{display:inline-flex;align-items:center;gap:6px;font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:6px;border:2px solid currentColor}
@@ -548,6 +549,139 @@ dialog.sheet[open]{animation:sheetup .18s ease-out}
 /* demo builds only (RTW_DEMO=1 python3 build.py) */
 .demobar{background:var(--ink);color:var(--bg);font-size:13.5px;line-height:1.35;padding:6px 16px;text-align:center}
 
+/* ---------- One Tap (v1.5): the full check, one question per screen. Kerb-and-chalk, Krishna's drawings, equal-weight answers ---------- */
+body.tapping{padding-bottom:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.tapping header.top,body.tapping footer,body.tapping #steps,body.tapping .savedlink{display:none}
+body.tapping main,body.tapping #v-check,body.tapping #v-check>.wrap{flex:1 1 auto;display:flex;flex-direction:column;width:100%;min-height:0}
+body.tapping #v-check>.wrap{max-width:560px;padding-block:0;gap:0}
+.taps{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;padding-block:8px calc(10px + env(safe-area-inset-bottom,0px));min-width:0}
+.taps[hidden]{display:none!important}
+.tapbar{display:flex;align-items:center;gap:6px}
+.tib{flex:none;width:44px;height:44px;display:inline-grid;place-items:center;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--head);font-weight:600;font-size:18px;line-height:1;padding:0;cursor:pointer}
+.tib svg,.showme svg,.tapundo svg,.tapcam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.taps .btn svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tib[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tib:focus-visible,.tc:focus-visible,.wt:focus-visible,.rv:focus-visible,.rr:focus-visible,.showme:focus-visible,.tapundo:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.tapprog{flex:1 1 auto;min-width:0;display:grid;gap:5px;padding-inline:4px}
+.tapprog span{font-family:var(--head);font-weight:600;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tapprog i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.tapprog b{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(135deg,var(--yellow) 0 8px,var(--stripe) 8px 16px);transition:width .25s ease-out}
+.taphead{display:grid;gap:4px}
+.tapq{font-size:clamp(25px,7.2vw,32px);line-height:1.04;font-weight:700;text-transform:none;letter-spacing:0;text-wrap:balance}
+.tapq:focus{outline:none}
+.nb{white-space:nowrap}
+.taptip{font-size:16px;line-height:1.35;color:var(--ink-2)}
+.showme{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin:0;padding:2px 10px 2px 8px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font-family:var(--head);font-weight:600;font-size:15px;line-height:1;cursor:pointer;vertical-align:middle;position:relative;white-space:nowrap}
+.showme::after{content:"";position:absolute;inset:-8px -4px}
+.showme svg{width:18px;height:18px}
+.tapbody{display:grid;gap:10px;min-width:0}
+.tapbody.pad{gap:16px;align-content:start}
+.tapbody.slide{animation:tapin .22s cubic-bezier(.22,.8,.36,1)}
+@keyframes tapin{from{transform:translateX(var(--dx,14px));opacity:.2}to{transform:none;opacity:1}}
+/* answers: one card design for every answer, so no answer looks better than another */
+.taps{--vh:100vh}
+@supports (height:100dvh){.taps{--vh:100dvh}}
+.n2{--rh:clamp(124px,calc((var(--vh) - 332px)/2),232px)}
+.n3{--rh:clamp(94px,calc((var(--vh) - 345px)/3),168px)}
+.n5{--rh:clamp(56px,calc((var(--vh) - 300px)/5),92px)}
+.tc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;width:100%;min-height:var(--rh,60px);padding:0;border:2px solid var(--ink);border-radius:16px;background:var(--paper);color:var(--ink);text-align:left;overflow:hidden;cursor:pointer;font-family:var(--body);transition:background-color .12s,opacity .18s,box-shadow .12s}
+.tc .pic,.tc .roadart{height:100%;min-height:var(--rh);width:calc(var(--rh)*1.12);display:block;border-right:2px solid var(--ink)}
+.n3 .tc .pic,.n3 .tc .roadart{width:calc(var(--rh)*1.22)}
+.n5 .tc .roadart{width:calc(var(--rh)*1.15);background:var(--s-paver);padding:4px}
+.pic{position:relative;overflow:hidden;background:var(--s-paver)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.pic.split{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--ink)} /* some of both: half of each picture */
+.pic.split img{position:static;min-width:0;min-height:0}
+.tcw{display:grid;gap:3px;padding:10px 12px;min-width:0}
+.tcw b{font-family:var(--head);font-weight:700;font-size:28px;line-height:1}
+.n5 .tcw b,.five .tcw b{font-size:20px;line-height:1.08}
+.tcw span{font-size:15.5px;line-height:1.28;color:var(--ink-2);overflow-wrap:break-word}
+.tc.on{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 0 0 3px var(--ink)}
+.tc.on .tcw span{color:var(--yellow-ink)}
+.tc.dim{opacity:.45}
+.tc:active{transform:scale(.99)}
+.lr{grid-template-columns:1fr 1fr}
+.tc.half{grid-template-columns:1fr;grid-template-rows:auto auto}
+.tc.half .roadart{width:100%;height:clamp(250px,47vh,430px);border-right:0;border-bottom:2px solid var(--ink)}
+.tc.half .tcw{justify-items:center;text-align:center;padding-block:14px}
+.five{gap:8px}
+.five .tc{min-height:clamp(46px,7vh,58px);justify-items:center;grid-template-columns:1fr}
+.scene .pic{width:100%;aspect-ratio:1/1;max-height:46vh;border:2px solid var(--ink);border-radius:18px;justify-self:center}
+.scene.small .pic{aspect-ratio:16/8;max-height:24vh}
+.scene.small .pic img{object-position:50% 12%}
+.tapfact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:16px;font-weight:500;padding:8px 12px;border-left:6px solid var(--ink);background:var(--plot);border-radius:0 10px 10px 0}
+.tapfact.flat{border:0;background:none;padding:0}
+.fc{display:inline-flex;align-items:center;gap:4px;font-family:var(--head);font-size:17px}
+.fc .tart,.fc .obicon{width:32px;height:32px;border-radius:8px;object-fit:cover}
+.tart{display:block;object-fit:cover}
+.tapcta{margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding-block:8px 2px;display:grid;gap:4px;justify-items:center;z-index:5}
+.btn.big{width:100%;min-height:58px;font-size:22px}
+.tapfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.tapundo{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:0;padding:4px 14px;border:0;border-radius:999px;background:var(--plot);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.15;text-align:left;cursor:pointer}
+.tapundo b{display:inline-flex;align-items:center;gap:4px;font-family:var(--head);font-weight:600;font-size:17px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.tapundo svg{width:18px;height:18px}
+.tfr{display:inline-flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.tapcam{position:relative;width:48px;height:48px;display:inline-grid;place-items:center;border:2px dashed var(--ink-2);border-radius:14px;color:var(--ink);cursor:pointer}
+.tapcam input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.tapcam:focus-within{outline:3px solid var(--yellow);outline-offset:2px}
+.tapphoto{display:inline-flex;align-items:center;gap:4px}
+.tapphoto img{width:48px;height:48px;object-fit:cover;border-radius:10px;border:2px solid var(--ink)}
+/* the walk: all sixteen things on one screen */
+.tiles16{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-content:start}
+.wt{position:relative;display:grid;grid-template-rows:auto 1fr;gap:3px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;min-width:0;text-align:center;align-content:start}
+.wt .tart,.wt .obicon{width:100%;height:clamp(44px,calc((var(--vh) - 478px)/4),96px);border:2px solid var(--ink);border-radius:12px;background:var(--s-paver)}
+.wt .tart{object-fit:cover}
+.wt.other .obicon{border-style:dashed}
+.wt span{font-family:var(--head);font-weight:600;font-size:13.5px;line-height:1.05;overflow-wrap:anywhere}
+.wt.has .tart,.wt.has .obicon{box-shadow:0 0 0 3px var(--yellow)}
+.wt .badge{position:absolute;top:-5px;right:-4px;min-width:27px;height:27px;padding:0 6px;font-size:17px}
+.wt:active .tart,.wt:active .obicon{transform:scale(.95)}
+.walkline{display:flex;align-items:center;gap:10px;height:42px;border-bottom:7px solid;border-image:repeating-linear-gradient(90deg,var(--yellow) 0 14px,var(--stripe) 14px 28px) 7;font-size:15px;color:var(--ink-2)}
+.walkline .linkbtn{flex:none;min-height:32px}
+.wlo{flex:1 1 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.wlo::-webkit-scrollbar{display:none}
+.wlo span{flex:none}
+.wlo .tart,.wlo .obicon{width:28px;height:28px;border-radius:7px;object-fit:cover}
+.walkcta .btnrow{width:100%;flex-wrap:nowrap}
+.walkcta .btn{flex:1 1 auto;padding:0 14px;min-height:54px}
+.walkcta .btn.yellow{flex:3 1 auto}
+.walkcta .linkbtn{min-height:34px}
+/* review */
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rv{display:grid;grid-template-rows:auto 1fr auto;gap:3px;padding:0 0 8px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);overflow:hidden;cursor:pointer;text-align:center;min-width:0}
+.rv .pic{width:100%;aspect-ratio:1/.74}
+.rv span:not(.pic){font-family:var(--body);font-size:13px;line-height:1.15;color:var(--ink-2);padding:4px 5px 0;overflow-wrap:anywhere}
+.rv b{font-family:var(--head);font-weight:700;font-size:20px;line-height:1}
+.rrs{display:grid;gap:0;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper)}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:50px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.25;text-align:left;cursor:pointer}
+.rr:first-child{border-top:0}
+.rr b{font-family:var(--head);font-weight:700;font-size:18px;line-height:1.05;text-align:right;flex:0 1 auto}
+.rr.obsr{border:2px solid var(--ink);border-radius:14px}
+.rr.obsr>b{text-decoration:underline;text-underline-offset:3px;flex:none}
+.review h3{margin-bottom:-8px}
+/* sheets */
+.showlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.showlist figure{margin:0;display:grid;gap:5px}
+.showlist .pic{width:100%;aspect-ratio:1/1;border:2px solid var(--ink);border-radius:12px}
+.showlist figcaption{font-size:15px;line-height:1.3}
+.sheetbody h4{margin:14px 0 4px}
+.edl{display:grid;gap:8px}
+.edr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 28px auto;align-items:center;gap:10px}
+.edr .tart,.edr .obicon{width:44px;height:44px;border-radius:9px}
+.edr b{text-align:center;font-family:var(--head);font-size:22px}
+.edr .tib{font-size:24px}
+/* the quick check shares the tile drawings */
+.pal .tart{width:100%;aspect-ratio:1/.88;border-radius:8px}
+:lang(hi) .tapq{line-height:1.18}
+:lang(hi) .tcw b{font-size:25px;line-height:1.12}
+:lang(hi) .n5 .tcw b,:lang(hi) .five .tcw b{font-size:18px}
+:lang(hi) .wt span{font-size:12.5px;line-height:1.18}
+@media (max-height:620px){.taps{gap:8px}.taptip{font-size:15px}.tapq{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.tapbody.slide{animation:none}.tapprog b,.tc{transition:none}}
+/* the demo build's banner stays visible during the check, in one slim line, and the screens leave room for it */
+body.tapping .demobar{font-size:12.5px;line-height:1.2;padding:4px 10px;min-height:0;text-align:center}
+@supports selector(:has(*)){body:has(.demobar) .taps{--vh:calc(100dvh - 26px)}}
+
 /* ---------- secondary pages: map, report, moderation ---------- */
 .pagehead{display:grid;gap:8px}
 .pagehead h1{font-size:clamp(36px,8vw,64px)}
@@ -797,7 +931,7 @@ code{overflow-wrap:anywhere}
           <tr><td class="fg">id</td><td>Random identifier of the check (UUID). The first eight characters are the reference shown to the walker.</td></tr>
           <tr><td class="fg">created_at</td><td>When the check was sent in (UTC, ISO 8601).</td></tr>
           <tr><td class="fg">mode</td><td><code>quick</code> (one spot) or <code>full</code> (a longer check with ten scored questions and a separate 100 m continuity answer). The mode alone does not establish distance walked.</td></tr>
-          <tr><td class="fg">method</td><td>Method tag. Older <code>footpath-check-v1.2</code> records and newer <code>footpath-check-v1.3</code> records may coexist; the later tag separates quick spot passability from full 100 m continuity. <code>footpath-check-v1.4</code> adds a <code>partly</code> answer on items 6, 9 and 10 and an <code>other</code> obstruction type.</td></tr>
+          <tr><td class="fg">method</td><td>Method tag. Older <code>footpath-check-v1.2</code> records and newer <code>footpath-check-v1.3</code> records may coexist; the later tag separates quick spot passability from full 100 m continuity. <code>footpath-check-v1.4</code> adds a <code>partly</code> answer on items 6, 9 and 10 and an <code>other</code> obstruction type. <code>footpath-check-v1.5</code> keeps the same questions and weights, shown one at a time after the walk.</td></tr>
           <tr><td class="fg">lat, lon</td><td>Where the check started, rounded to four decimals (about 10 m). Empty when the walker named the road instead.</td></tr>
           <tr><td class="fg">length_m</td><td>Straight-line distance between start and end GPS fixes, metres; not the distance walked along the footpath. Empty if no reliable end fix exists.</td></tr>
           <tr><td class="fg">side</td><td><code>left</code> or <code>right</code>: the footpath on the walker's left or right as they walked.</td></tr>
@@ -844,7 +978,7 @@ const S = {
     gate_lbl:"Right to Walk's 100 m check",item_lbl:'Item',weight:'weight',anchor_lbl:'Your call',
     moot:'Fails automatically: there is no footpath on this side.',
     err_loc:'Fill in the road, the stretch, the side, and the four road questions.',err_aud:'Answer every item (lighting may be "Can\'t tell").',
-    card_h:'Your observation',card_ask:'Changes to ask for',card_photos:'Photos',card_note:'Project method v1.4. Yes earns the full weight, no earns none; "partly" earns half where offered. The score is scaled over items you could judge. A no on our 100 m continuity question puts this result in the red band. This score is a citizen observation, not a legal compliance finding.',
+    card_h:'Your observation',card_ask:'Changes to ask for',card_photos:'Photos',card_note:'Project method v1.5. Yes earns the full weight, no earns none; "partly" earns half where offered. The score is scaled over items you could judge. A no on our 100 m continuity question puts this result in the red band. This score is a citizen observation, not a legal compliance finding.',
     gate_pass:'100 m continuity reported',gate_fail:'100 m obstruction reported',band_g:'Walkable, keep it',band_a:'Walkable with repairs',band_r:'Not walkable',of:'out of 100',checked:'items checked',
     cls:{arterial:'Arterial road',subarterial:'Sub-arterial road',collector:'Collector road',local:'Local street'},
     clsx:{arterial:'IRC:86 expects a raised footpath on both sides, a segregated cycle track, and refuge islands at crossings.',subarterial:'It must have a raised footpath on both sides and refuges where the carriageway is wide.',collector:'IRC:86 says collectors "shall be designed with dedicated footpaths".',local:'It may be a shared space only if traffic is calmed below 20 km/h; otherwise it needs a footpath too.'},
@@ -891,34 +1025,6 @@ const ITEMS=[
  {id:'i10',q_en:'Is there something between you and the traffic, and shade or a seat?',q_hi:'क्या आपके और ट्रैफ़िक के बीच कुछ है, और छाया या बैठने की जगह है?',w:4,nf:true,en:'Is there something between you and traffic (a raised edge, a green strip, trees, a railing with gaps), and shade or a place to sit?',hi:'क्या आपके और ट्रैफ़िक के बीच कुछ है (कर्ब, घास की पट्टी, पेड़, ऐसी रेलिंग जिससे निकला जा सके), और छाया या बैठने की जगह है?',help_en:'A raised edge, a grass strip or trees between you and traffic. A railing should not trap a walker on the roadside.',help_hi:'आपके और ट्रैफ़िक के बीच कर्ब, घास की पट्टी या पेड़। रेलिंग से पैदल चलने वाला सड़क के किनारे फँसना नहीं चाहिए।',opts:['yes','partly','no'],partly:true,part_en:'Partly: something between you and traffic but no shade or seat, or shade or a seat but nothing between you and traffic.',part_hi:'कुछ हद तक: आपके और ट्रैफ़िक के बीच कुछ है पर छाया या बैठने की जगह नहीं, या छाया या बैठने की जगह है पर बीच में कुछ नहीं।',lbl_en:'Buffer, shade, seating',lbl_hi:'बफ़र, छाया, बैठने की जगह',heading:'"Safeguard footpaths" (Maniyar, para 20(b))',std:"A safe walking zone should be separated from traffic where appropriate, with comfort features planned around a clear route.",ask:"Provide safe separation from traffic, shade and seating without blocking the clear route."},
  {id:'anchor',anchor:true,en:'Would you let a 10-year-old or your grandmother walk this stretch alone?',hi:'क्या आप 10 साल के बच्चे या अपनी दादी को इस हिस्से पर अकेले चलने देंगे?',help_en:'Reported with the result, never scored.',help_hi:'नतीजे के साथ दर्ज, स्कोर में नहीं।',lbl_en:'Would you let a child or a grandparent walk here alone',lbl_hi:'क्या बच्चे या बुज़ुर्ग को अकेले चलने देंगे'}
 ];
-// ---------- photo examples (v1.4) ----------
-// One pair per question: a photo that counts as yes and one that counts as no. `src` is a file under eg/ (WebP, about 640 px wide,
-// faces and number plates blurred, taken in Gurugram, with the photographer's consent). An empty src shows nothing on the live site;
-// the demo build (RTW.demo) shows a "photo needed" slot instead, so the text below doubles as the shot list.
-const EG={
- gate:{yes:{src:'',en:'A footpath you can follow for 100 m with nothing in the way.',hi:'ऐसा फुटपाथ जिस पर 100 मीटर तक बिना रुकावट चला जा सके।'},
-       no:{src:'',en:'A footpath blocked by parked cars, with people walking on the road.',hi:'खड़ी गाड़ियों से बंद फुटपाथ, लोग सड़क पर चल रहे हैं।'}},
- i1:{yes:{src:'',en:'A raised footpath with a kerb, separate from the road.',hi:'किनारे वाला ऊँचा फुटपाथ, सड़क से अलग।'},
-     no:{src:'',en:'A road edge with only a painted line or a dirt shoulder.',hi:'सड़क का किनारा जहाँ सिर्फ़ पेंट की लाइन या कच्ची पटरी है।'}},
- i2:{yes:{src:'',en:'A clear footpath with nothing standing in the walking space.',hi:'साफ़ फुटपाथ, चलने की जगह में कुछ नहीं।'},
-     no:{src:'',en:'A transformer, parked scooters or a stall taking the whole width.',hi:'ट्रांसफ़ॉर्मर, खड़े स्कूटर या ठेला जिसने पूरी चौड़ाई घेर ली है।'}},
- i3:{yes:{src:'',en:'A raised crossing, a signal with a walk light, or an island to wait on.',hi:'ऊँची क्रॉसिंग, पैदल सिग्नल, या बीच में रुकने की जगह।'},
-     no:{src:'',en:'Faded zebra stripes on a wide road with nothing to slow traffic.',hi:'चौड़ी सड़क पर फीकी ज़ेबरा धारियाँ, गाड़ियाँ धीमी करने को कुछ नहीं।'}},
- i4:{yes:{src:'',en:'A speed breaker or raised crossing just before the place people cross.',hi:'जहाँ लोग पार करते हैं उससे ठीक पहले ब्रेकर या ऊँची क्रॉसिंग।'},
-     no:{src:'',en:'A wide, straight road where vehicles pass fast and people wait to run across.',hi:'चौड़ी सीधी सड़क जहाँ गाड़ियाँ तेज़ निकलती हैं और लोग दौड़कर पार करते हैं।'}},
- i5:{yes:{src:'',en:'Two people walking side by side with room to spare.',hi:'दो लोग आराम से साथ-साथ चलते हुए।'},
-     no:{src:'',en:'A footpath so narrow, or so squeezed by a pole, that one person has to turn sideways.',hi:'इतना संकरा फुटपाथ, या खंभे से इतना तंग, कि एक व्यक्ति को तिरछा होकर निकलना पड़े।'}},
- i6:{yes:{src:'',en:'A gentle slope down to the road at a gate, with a strip of ribbed yellow tiles.',hi:'गेट पर सड़क तक हल्का ढलान, उभरी पीली टाइलों की पट्टी के साथ।'},
-     no:{src:'',en:'A sharp step down at a side road, with no slope and no tiles.',hi:'गली पर सीधी सीढ़ी जैसा उतार, न ढलान, न टाइलें।'}},
- i7:{yes:{src:'',en:'Even paving with no gaps.',hi:'समतल फ़र्श, कोई गैप नहीं।'},
-     no:{src:'',en:'Broken or missing slabs, or an open drain in the path.',hi:'टूटी या गायब स्लैब, या रास्ते में खुली नाली।'}},
- i8:{yes:{src:'',en:'A footpath lit by working streetlights after dark.',hi:'अँधेरे के बाद जलती स्ट्रीटलाइटों से रोशन फुटपाथ।'},
-     no:{src:'',en:'The same kind of stretch at night with the lights off.',hi:'वैसा ही हिस्सा रात में, लाइटें बंद।'}},
- i9:{yes:{src:'',en:'A kerb lower than a phone held upright, and a footpath that stays level across a gate.',hi:'सीधे खड़े फ़ोन से नीचा किनारा, और गेट पर भी एक ही स्तर पर चलता फुटपाथ।'},
-     no:{src:'',en:'A knee-high kerb, or a footpath that drops to road level at every gate.',hi:'घुटने जितना ऊँचा किनारा, या हर गेट पर सड़क के स्तर तक उतरता फुटपाथ।'}},
- i10:{yes:{src:'',en:'Trees or a green strip between the footpath and traffic, with shade or a bench.',hi:'फुटपाथ और ट्रैफ़िक के बीच पेड़ या हरी पट्टी, साथ में छाया या बेंच।'},
-      no:{src:'',en:'A bare footpath right beside fast traffic, with no shade and nowhere to sit.',hi:'तेज़ ट्रैफ़िक से सटा खाली फुटपाथ, न छाया, न बैठने की जगह।'}}
-};
 const OWNERS=[
  {id:'gmda',name:'Gurugram Metropolitan Development Authority (GMDA)',hint:'Master sector-dividing roads and their service roads.',addr:'The Chief Executive Officer, Gurugram Metropolitan Development Authority, Sector 44, Gurugram',ch:[['GMDA Grievance Redressal Portal','https://services.gmda.gov.in/'],['Toll-free 1800-180-1817 (GMDA, MCG and Manesar complaints)'],['myGurugram app']]},
  {id:'mcg',name:'Municipal Corporation of Gurugram (MCG)',hint:'Internal roads in HSVP sectors transferred in 2017 and the nine private colonies taken over in May 2022.',addr:'The Commissioner, Municipal Corporation of Gurugram',ch:[['GMDA Grievance Redressal Portal (takes MCG complaints)','https://services.gmda.gov.in/'],['Toll-free 1800-180-1817'],['Haryana CM Window','https://cmharyanacell.nic.in/cm_window_index']]},
