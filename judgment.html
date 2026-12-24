@@ -583,7 +583,7 @@ body.tapping #v-check>.wrap{max-width:560px;padding-block:0;gap:0}
 @supports (height:100dvh){.taps{--vh:100dvh}}
 .n2{--rh:clamp(124px,calc((var(--vh) - 332px)/2),232px)}
 .n3{--rh:clamp(94px,calc((var(--vh) - 345px)/3),168px)}
-.n5{--rh:clamp(56px,calc((var(--vh) - 300px)/5),92px)}
+.n5{--rh:clamp(56px,calc((var(--vh) - 326px)/5),92px)}
 .tc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;width:100%;min-height:var(--rh,60px);padding:0;border:2px solid var(--ink);border-radius:16px;background:var(--paper);color:var(--ink);text-align:left;overflow:hidden;cursor:pointer;font-family:var(--body);transition:background-color .12s,opacity .18s,box-shadow .12s}
 .tc .pic,.tc .roadart{height:100%;min-height:var(--rh);width:calc(var(--rh)*1.12);display:block;border-right:2px solid var(--ink)}
 .n3 .tc .pic,.n3 .tc .roadart{width:calc(var(--rh)*1.22)}
@@ -607,7 +607,7 @@ body.tapping #v-check>.wrap{max-width:560px;padding-block:0;gap:0}
 .five{gap:8px}
 .five .tc{min-height:clamp(46px,7vh,58px);justify-items:center;grid-template-columns:1fr}
 .scene .pic{width:100%;aspect-ratio:1/1;max-height:46vh;border:2px solid var(--ink);border-radius:18px;justify-self:center}
-.scene.small .pic{aspect-ratio:16/8;max-height:24vh}
+.scene.small .pic{aspect-ratio:16/8;max-height:clamp(90px,calc(var(--vh) - 580px),190px)}
 .scene.small .pic img{object-position:50% 12%}
 .tapfact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:16px;font-weight:500;padding:8px 12px;border-left:6px solid var(--ink);background:var(--plot);border-radius:0 10px 10px 0}
 .tapfact.flat{border:0;background:none;padding:0}
